@@ -115,7 +115,7 @@ footer{max-width:640px;margin:0 auto;padding:4px 14px 20px;font-size:12px;color:
 
   <!-- KHÁCH SẠN -->
   <section class="view" id="v-hotel" aria-label="Khách sạn">
-    <div class="card"><h2>Khách sạn gợi ý</h2><div class="muted">Mỗi đêm 2 phòng nhỏ. Giá là mức tham khảo ngày thường trên các trang đặt phòng; sát Tết thường cao hơn – nên đặt sớm. Khi đã đặt, ghi tên khách sạn ở mục “Cài đặt” để nút dẫn đường đưa thẳng tới khách sạn.</div></div>
+    <div class="card"><h2>Khách sạn gợi ý</h2><div class="muted">Mỗi đêm 2 phòng nhỏ, ngân sách dưới 1 triệu/phòng (ưu tiên 500–800K). Giá là mức “từ” thấp nhất trên các trang đặt phòng tháng 12/2026; sát Tết thường cao hơn – nên đặt sớm. Các khách sạn đều có chỗ đậu ô tô (trừ chỗ ghi “hỏi trước”). Bấm “Chọn làm điểm ngủ” để nút dẫn đường đưa thẳng tới khách sạn.</div></div>
     <div id="hotelAll"></div>
   </section>
 
@@ -130,9 +130,18 @@ footer{max-width:640px;margin:0 auto;padding:4px 14px 20px;font-size:12px;color:
         <a class="btn danger" href="tel:115">115 · Cấp cứu</a>
       </div>
     </div>
+    <div class="card" id="rescueNear"></div>
+    <div class="card">
+      <h2>Danh bạ cứu hộ theo khu vực</h2>
+      <div class="muted">21 khu vực dọc tuyến, mỗi nơi 3–5 số cứu hộ, vá lốp, gara và đại lý Toyota. Số lấy từ Google Maps ngày 26/12/2026 – sát Tết có nơi nghỉ, gọi số khác nếu không ai nghe.</div>
+      <input type="text" id="rescueQ" placeholder="Gõ tên tỉnh/thành, ví dụ: Thanh Hóa" style="margin-top:8px" autocomplete="off">
+      <div id="rescueList" style="margin-top:6px"></div>
+      <h3>Gọi được ở mọi tỉnh</h3>
+      <div id="rescueAll"></div>
+    </div>
     <div class="card">
       <h2>Tìm gần vị trí xe</h2>
-      <div class="muted">Mở Google Maps tìm quanh chỗ bạn đang đứng.</div>
+      <div class="muted">Mở Google Maps tìm quanh chỗ bạn đang đứng (cần mạng).</div>
       <div class="grid2" style="margin-top:8px" id="nearBtns"></div>
     </div>
     <div class="card">
@@ -173,6 +182,10 @@ footer{max-width:640px;margin:0 auto;padding:4px 14px 20px;font-size:12px;color:
       <label class="label" for="hHome" style="margin-top:8px;display:block">Điểm về ở Hải Phòng</label><input type="text" id="hHome" placeholder="Mặc định: trung tâm Hải Phòng">
     </div>
     <div class="card">
+      <h2>Dùng khi mất sóng</h2>
+      <div class="muted" id="offlineLine">Mở trang này một lần khi có mạng, máy sẽ tự lưu lại để lúc qua đèo, hầm mất sóng vẫn mở được lịch trình và danh bạ cứu hộ. Bản đồ nền và nút Google Maps vẫn cần mạng.</div>
+    </div>
+    <div class="card">
       <h2>Tự cập nhật</h2>
       <label class="row"><input type="checkbox" id="autoTrack"> <span>Tự cập nhật vị trí khi trang đang mở (tốn pin hơn)</span></label>
     </div>
@@ -191,7 +204,7 @@ footer{max-width:640px;margin:0 auto;padding:4px 14px 20px;font-size:12px;color:
 
 <script>
 /* ===================== DỮ LIỆU CHUYẾN ĐI ===================== */
-const GEOM = {"L1":[[10.77223,106.69753],[10.77808,106.73234],[10.79611,106.77494],[10.79085,106.82287],[10.78636,106.87052],[10.77811,106.91746],[10.76528,106.96352],[10.77743,107.01086],[10.80997,107.05809],[10.84507,107.09787],[10.83984,107.14064],[10.84015,107.1929],[10.85868,107.24258],[10.86553,107.29864],[10.88424,107.36364],[10.89927,107.41292],[10.89082,107.45901],[10.88025,107.50515],[10.86691,107.55359],[10.86881,107.60018],[10.85954,107.66638],[10.86182,107.71249],[10.85972,107.76045],[10.86441,107.80941],[10.87242,107.85975],[10.89197,107.90197],[10.9147,107.94987],[10.95047,107.98325],[10.99659,107.99851],[11.04431,108.08094],[11.07727,108.11379],[11.11419,108.15343],[11.16358,108.19885],[11.1935,108.23489],[11.22905,108.27502],[11.24742,108.31553],[11.25398,108.3693],[11.2596,108.42343],[11.26522,108.47543],[11.25746,108.53455],[11.24457,108.60211],[11.25726,108.64866],[11.27229,108.69429],[11.30905,108.72296],[11.35862,108.73655],[11.40711,108.76653],[11.445,108.80431],[11.48306,108.82969],[11.52676,108.84722],[11.58312,108.85358],[11.61804,108.88719],[11.65389,108.92267],[11.68655,108.95606],[11.70097,109.00214],[11.72887,109.04001],[11.77101,109.06417],[11.82143,109.07838],[11.86543,109.0852],[11.91097,109.10146],[11.94674,109.07821],[11.9937,109.08268],[12.02955,109.10533],[12.06731,109.11279],[12.11033,109.09553],[12.14527,109.06422],[12.1806,109.06771],[12.21575,109.07812],[12.25393,109.10549],[12.25702,109.15156],[12.24297,109.19387],[12.2388,109.19669]],"L2":[[12.2388,109.19669],[12.2747,109.19813],[12.31661,109.18753],[12.35846,109.19643],[12.39576,109.17856],[12.42515,109.13724],[12.46415,109.12257],[12.50355,109.13921],[12.5376,109.16239],[12.58384,109.17425],[12.6279,109.18628],[12.66787,109.20858],[12.7083,109.22678],[12.73733,109.25807],[12.77978,109.28849],[12.80622,109.32902],[12.83115,109.35724],[12.88212,109.37217],[12.92281,109.36314],[12.9646,109.3474],[13.00385,109.32703],[13.04137,109.30496],[13.07917,109.27515],[13.11202,109.25759],[13.15877,109.26944],[13.20592,109.26155],[13.24376,109.23516],[13.28722,109.21523],[13.32924,109.19836],[13.3759,109.19257],[13.42904,109.19937],[13.47365,109.1827],[13.51737,109.1819],[13.56186,109.18843],[13.60814,109.18534],[13.6576,109.17897],[13.70228,109.17539],[13.73716,109.14437],[13.78148,109.11574],[13.82561,109.09555],[13.85233,109.09494],[13.88902,109.11256],[13.92603,109.08805],[13.9649,109.06549],[14.01005,109.05845],[14.05405,109.04704],[14.09824,109.03902],[14.14299,109.046],[14.18708,109.05507],[14.23058,109.0704],[14.27349,109.07877],[14.3167,109.06626],[14.35393,109.03883],[14.39523,109.01892],[14.43875,109.0116],[14.47975,109.03396],[14.5255,109.03757],[14.5683,109.04944],[14.6115,109.05386],[14.65295,109.0646],[14.69552,109.06115],[14.72633,109.03181],[14.75697,109.00266],[14.78584,108.96786],[14.8283,108.94856],[14.87002,108.92951],[14.91204,108.90949],[14.958,108.89663],[15.00162,108.87527],[15.04077,108.85187],[15.08089,108.82912],[15.12291,108.81487],[15.16116,108.80403],[15.20479,108.79062],[15.24982,108.78187],[15.29147,108.76387],[15.33164,108.74176],[15.37169,108.72361],[15.4027,108.68901],[15.43203,108.65359],[15.45345,108.6125],[15.48539,108.5801],[15.52206,108.55306],[15.55022,108.51602],[15.56305,108.47401],[15.60056,108.45516],[15.63908,108.43048],[15.6783,108.40697],[15.71557,108.38019],[15.75263,108.35118],[15.78876,108.3222],[15.82278,108.29486],[15.86694,108.27099],[15.90375,108.24314],[15.94523,108.22148],[15.98763,108.20777],[16.02526,108.21917],[16.05839,108.23542],[16.06123,108.2272]],"L5":[[16.06807,108.2139],[16.06602,108.1909],[16.05644,108.1705],[16.06924,108.15155],[16.09044,108.14288],[16.10934,108.13038],[16.12802,108.11722],[16.13758,108.1112],[16.16014,108.10678],[16.21758,108.09215],[16.23683,108.0812],[16.25549,108.06594],[16.26461,108.04579],[16.2695,108.02857],[16.27096,108.00398],[16.27185,107.97894],[16.27238,107.95333],[16.27295,107.92879],[16.28244,107.90788],[16.26898,107.89219],[16.27379,107.86926],[16.28901,107.85265],[16.28842,107.83047],[16.29613,107.80971],[16.30928,107.79051],[16.32318,107.77142],[16.33103,107.74971],[16.35077,107.73856],[16.36972,107.72572],[16.38524,107.708],[16.40072,107.68775],[16.4152,107.66982],[16.42704,107.64909],[16.43747,107.6286],[16.44869,107.60802],[16.46362,107.5924],[16.46377,107.59]],"L6":[[16.46377,107.59],[16.48047,107.556],[16.50285,107.51525],[16.52726,107.47449],[16.55089,107.43751],[16.56028,107.39288],[16.58509,107.35508],[16.61149,107.31629],[16.64778,107.28852],[16.68067,107.25584],[16.71127,107.21649],[16.75116,107.19942],[16.77374,107.16095],[16.80218,107.12238],[16.83595,107.08958],[16.82864,107.04759],[16.82661,107.00447],[16.86787,106.99599],[16.90586,106.97119],[16.94698,106.95467],[16.98718,106.92691],[17.02176,106.90207],[17.0516,106.86897],[17.0909,106.85532],[17.12041,106.81927],[17.13117,106.7772],[17.16157,106.74335],[17.20225,106.71835],[17.23817,106.69147],[17.27726,106.6543],[17.3173,106.62846],[17.3607,106.62304],[17.40174,106.60672],[17.43766,106.57982],[17.47454,106.55326],[17.4924,106.56357],[17.53586,106.55816],[17.57552,106.53843],[17.61938,106.52951],[17.66032,106.51277],[17.69433,106.48226],[17.70802,106.44086],[17.75112,106.44187],[17.79434,106.43319],[17.84273,106.43397],[17.88494,106.44643],[17.92222,106.47337],[17.95454,106.46413],[17.97777,106.47584],[18.00873,106.45109],[18.02192,106.40583],[18.04659,106.36797],[18.05066,106.32162],[18.08051,106.28748],[18.12204,106.26114],[18.16182,106.23803],[18.18609,106.1934],[18.20358,106.14889],[18.21369,106.10252],[18.22656,106.05358],[18.24426,106.01007],[18.27127,105.97111],[18.30142,105.93333],[18.33468,105.89908],[18.36709,105.86485],[18.39786,105.82836],[18.43317,105.79233],[18.47125,105.76125],[18.5055,105.72826],[18.54231,105.70213],[18.58402,105.68901],[18.62437,105.70531],[18.65932,105.69471],[18.69407,105.67499],[18.73661,105.66013],[18.78095,105.64652],[18.83136,105.65224],[18.86558,105.6312],[18.89748,105.60219],[18.94152,105.60458],[18.98681,105.59897],[19.02798,105.58428],[19.07427,105.58528],[19.11687,105.6058],[19.15353,105.63692],[19.19044,105.67078],[19.23133,105.69765],[19.26858,105.71226],[19.3002,105.69945],[19.34884,105.69531],[19.39431,105.69544],[19.4417,105.68145],[19.48467,105.66385],[19.53164,105.65742],[19.57744,105.6659],[19.62277,105.67665],[19.68426,105.66731],[19.73963,105.66506],[19.78155,105.68675],[19.8278,105.69524],[19.86485,105.72238],[19.92029,105.73713],[19.96113,105.75806],[20.00829,105.77548],[20.05007,105.80491],[20.09447,105.8114],[20.13784,105.83301],[20.16694,105.86801],[20.17881,105.92904],[20.19364,105.97349],[20.22606,106.0075],[20.28299,106.01573],[20.3097,106.0415],[20.33231,106.08264],[20.35763,106.12268],[20.39716,106.14969],[20.43717,106.15351],[20.45297,106.2003],[20.43708,106.24823],[20.44665,106.28907],[20.47498,106.32667],[20.4989,106.36084],[20.54407,106.35819],[20.58584,106.36838],[20.62543,106.39264],[20.6533,106.43099],[20.67329,106.4737],[20.71305,106.49449],[20.75732,106.49404],[20.79064,106.51816],[20.8249,106.5476],[20.86186,106.57597],[20.8788,106.60993],[20.86396,106.65625],[20.85653,106.68236]]};
+const GEOM = {"L1": [[10.77223, 106.69753], [10.77808, 106.73234], [10.79611, 106.77494], [10.79085, 106.82287], [10.78636, 106.87052], [10.77811, 106.91746], [10.76528, 106.96352], [10.77743, 107.01086], [10.80997, 107.05809], [10.84507, 107.09787], [10.83984, 107.14064], [10.84015, 107.1929], [10.85868, 107.24258], [10.86553, 107.29864], [10.88424, 107.36364], [10.89927, 107.41292], [10.89082, 107.45901], [10.88025, 107.50515], [10.86691, 107.55359], [10.86881, 107.60018], [10.85954, 107.66638], [10.86182, 107.71249], [10.85972, 107.76045], [10.86441, 107.80941], [10.87242, 107.85975], [10.89197, 107.90197], [10.9147, 107.94987], [10.95047, 107.98325], [10.99659, 107.99851], [11.04431, 108.08094], [11.07727, 108.11379], [11.11419, 108.15343], [11.16358, 108.19885], [11.1935, 108.23489], [11.22905, 108.27502], [11.24742, 108.31553], [11.25398, 108.3693], [11.2596, 108.42343], [11.26522, 108.47543], [11.25746, 108.53455], [11.24457, 108.60211], [11.25726, 108.64866], [11.27229, 108.69429], [11.30905, 108.72296], [11.35862, 108.73655], [11.40711, 108.76653], [11.445, 108.80431], [11.48306, 108.82969], [11.52676, 108.84722], [11.58312, 108.85358], [11.61804, 108.88719], [11.65389, 108.92267], [11.68655, 108.95606], [11.70097, 109.00214], [11.72887, 109.04001], [11.77101, 109.06417], [11.82143, 109.07838], [11.86543, 109.0852], [11.91097, 109.10146], [11.94674, 109.07821], [11.9937, 109.08268], [12.02955, 109.10533], [12.06731, 109.11279], [12.11033, 109.09553], [12.14527, 109.06422], [12.1806, 109.06771], [12.21575, 109.07812], [12.25393, 109.10549], [12.25702, 109.15156], [12.24297, 109.19387], [12.2388, 109.19669]], "L2": [[12.2388, 109.19669], [12.2747, 109.19813], [12.31661, 109.18753], [12.35846, 109.19643], [12.39576, 109.17856], [12.42515, 109.13724], [12.46415, 109.12257], [12.50355, 109.13921], [12.5376, 109.16239], [12.58384, 109.17425], [12.6279, 109.18628], [12.66787, 109.20858], [12.7083, 109.22678], [12.73733, 109.25807], [12.77978, 109.28849], [12.80622, 109.32902], [12.83115, 109.35724], [12.88212, 109.37217], [12.92281, 109.36314], [12.9646, 109.3474], [13.00385, 109.32703], [13.04137, 109.30496], [13.07917, 109.27515], [13.11202, 109.25759], [13.15877, 109.26944], [13.20592, 109.26155], [13.24376, 109.23516], [13.28722, 109.21523], [13.32924, 109.19836], [13.3759, 109.19257], [13.42904, 109.19937], [13.47365, 109.1827], [13.51737, 109.1819], [13.56186, 109.18843], [13.60814, 109.18534], [13.6576, 109.17897], [13.70228, 109.17539], [13.73716, 109.14437], [13.78148, 109.11574], [13.82561, 109.09555], [13.85233, 109.09494], [13.88902, 109.11256], [13.92603, 109.08805], [13.9649, 109.06549], [14.01005, 109.05845], [14.05405, 109.04704], [14.09824, 109.03902], [14.14299, 109.046], [14.18708, 109.05507], [14.23058, 109.0704], [14.27349, 109.07877], [14.3167, 109.06626], [14.35393, 109.03883], [14.39523, 109.01892], [14.43875, 109.0116], [14.47975, 109.03396], [14.5255, 109.03757], [14.5683, 109.04944], [14.6115, 109.05386], [14.65295, 109.0646], [14.69552, 109.06115], [14.72633, 109.03181], [14.75697, 109.00266], [14.78584, 108.96786], [14.8283, 108.94856], [14.87002, 108.92951], [14.91204, 108.90949], [14.958, 108.89663], [15.00162, 108.87527], [15.04077, 108.85187], [15.08089, 108.82912], [15.12291, 108.81487], [15.16116, 108.80403], [15.20479, 108.79062], [15.24982, 108.78187], [15.29147, 108.76387], [15.33164, 108.74176], [15.37169, 108.72361], [15.4027, 108.68901], [15.43203, 108.65359], [15.45345, 108.6125], [15.48539, 108.5801], [15.52206, 108.55306], [15.55022, 108.51602], [15.56305, 108.47401], [15.60056, 108.45516], [15.63908, 108.43048], [15.6783, 108.40697], [15.71557, 108.38019], [15.75263, 108.35118], [15.78876, 108.3222], [15.82278, 108.29486], [15.86694, 108.27099], [15.90375, 108.24314], [15.94523, 108.22148], [15.98763, 108.20777], [16.02526, 108.21917], [16.05839, 108.23542], [16.06123, 108.2272]], "L5": [[16.06807, 108.2139], [16.06602, 108.1909], [16.05644, 108.1705], [16.06924, 108.15155], [16.09044, 108.14288], [16.10934, 108.13038], [16.12802, 108.11722], [16.13758, 108.1112], [16.16014, 108.10678], [16.21758, 108.09215], [16.23683, 108.0812], [16.25549, 108.06594], [16.26461, 108.04579], [16.2695, 108.02857], [16.27096, 108.00398], [16.27185, 107.97894], [16.27238, 107.95333], [16.27295, 107.92879], [16.28244, 107.90788], [16.26898, 107.89219], [16.27379, 107.86926], [16.28901, 107.85265], [16.28842, 107.83047], [16.29613, 107.80971], [16.30928, 107.79051], [16.32318, 107.77142], [16.33103, 107.74971], [16.35077, 107.73856], [16.36972, 107.72572], [16.38524, 107.708], [16.40072, 107.68775], [16.4152, 107.66982], [16.42704, 107.64909], [16.43747, 107.6286], [16.44869, 107.60802], [16.46362, 107.5924], [16.46377, 107.59]], "L6": [[16.46377, 107.59], [16.48047, 107.556], [16.50285, 107.51525], [16.52726, 107.47449], [16.55089, 107.43751], [16.56028, 107.39288], [16.58509, 107.35508], [16.61149, 107.31629], [16.64778, 107.28852], [16.68067, 107.25584], [16.71127, 107.21649], [16.75116, 107.19942], [16.77374, 107.16095], [16.80218, 107.12238], [16.83595, 107.08958], [16.82864, 107.04759], [16.82661, 107.00447], [16.86787, 106.99599], [16.90586, 106.97119], [16.94698, 106.95467], [16.98718, 106.92691], [17.02176, 106.90207], [17.0516, 106.86897], [17.0909, 106.85532], [17.12041, 106.81927], [17.13117, 106.7772], [17.16157, 106.74335], [17.20225, 106.71835], [17.23817, 106.69147], [17.27726, 106.6543], [17.3173, 106.62846], [17.3607, 106.62304], [17.40174, 106.60672], [17.43766, 106.57982], [17.47454, 106.55326], [17.4924, 106.56357], [17.53586, 106.55816], [17.57552, 106.53843], [17.61938, 106.52951], [17.66032, 106.51277], [17.69433, 106.48226], [17.70802, 106.44086], [17.75112, 106.44187], [17.79434, 106.43319], [17.84273, 106.43397], [17.88494, 106.44643], [17.92222, 106.47337], [17.95454, 106.46413], [17.97777, 106.47584], [18.00873, 106.45109], [18.02192, 106.40583], [18.04659, 106.36797], [18.05066, 106.32162], [18.08051, 106.28748], [18.12204, 106.26114], [18.16182, 106.23803], [18.18609, 106.1934], [18.20358, 106.14889], [18.21369, 106.10252], [18.22656, 106.05358], [18.24426, 106.01007], [18.27127, 105.97111], [18.30142, 105.93333], [18.33468, 105.89908], [18.36709, 105.86485], [18.39786, 105.82836], [18.43317, 105.79233], [18.47125, 105.76125], [18.5055, 105.72826], [18.54231, 105.70213], [18.58402, 105.68901], [18.62437, 105.70531], [18.65932, 105.69471], [18.69407, 105.67499], [18.73661, 105.66013], [18.78095, 105.64652], [18.83136, 105.65224], [18.86558, 105.6312], [18.89748, 105.60219], [18.94152, 105.60458], [18.98681, 105.59897], [19.02798, 105.58428], [19.07427, 105.58528], [19.11687, 105.6058], [19.15353, 105.63692], [19.19044, 105.67078], [19.23133, 105.69765], [19.26858, 105.71226], [19.3002, 105.69945], [19.34884, 105.69531], [19.39431, 105.69544], [19.4417, 105.68145], [19.48467, 105.66385], [19.53164, 105.65742], [19.57744, 105.6659], [19.62277, 105.67665], [19.68426, 105.66731], [19.73963, 105.66506], [19.78155, 105.68675], [19.8278, 105.69524], [19.86485, 105.72238], [19.92029, 105.73713], [19.96113, 105.75806], [20.00829, 105.77548], [20.05007, 105.80491], [20.09447, 105.8114], [20.13784, 105.83301], [20.16694, 105.86801], [20.17881, 105.92904], [20.19364, 105.97349], [20.22606, 106.0075], [20.28299, 106.01573], [20.3097, 106.0415], [20.33231, 106.08264], [20.35763, 106.12268], [20.39716, 106.14969], [20.43717, 106.15351], [20.45297, 106.2003], [20.43708, 106.24823], [20.44665, 106.28907], [20.47498, 106.32667], [20.4989, 106.36084], [20.54407, 106.35819], [20.58584, 106.36838], [20.62543, 106.39264], [20.6533, 106.43099], [20.67329, 106.4737], [20.71305, 106.49449], [20.75732, 106.49404], [20.79064, 106.51816], [20.8249, 106.5476], [20.86186, 106.57597], [20.8788, 106.60993], [20.86396, 106.65625], [20.85653, 106.68236]]};
 const TZ = "+07:00";
 const T = (d, hm) => new Date(`${d}T${hm}:00${TZ}`);
 
@@ -288,24 +301,179 @@ const DAYS = [
   ]},
 ];
 
+// Giá: mức "từ" thấp nhất thấy trên các trang đặt phòng (tháng 12/2026), 1 phòng/đêm. "Hỏi giá" = chưa thấy giá công khai.
 const HOTELS = {
-  nhatrang: { title: "Nha Trang (đêm 29/1, nhận phòng ~2h sáng)", tip: "Gọi trước báo nhận phòng muộn và hỏi chỗ đậu ô tô.", list: [
-    { n:"Khách sạn Cozy Nha Trang", tier:1, d:"2 sao, có bãi đậu xe, lễ tân 24/7, gần chợ đêm" },
-    { n:"Alana Nha Trang Beach Hotel", tier:2, d:"Gần biển, đánh giá 8,8/10; từ khoảng 900.000đ/đêm (ngày thường)" },
-    { n:"Novotel Nha Trang", tier:3, d:"Đường Trần Phú, lễ tân 24/7" },
+  nhatrang: { title: "Nha Trang (đêm 29/1, nhận phòng ~2h sáng)", tip: "Gọi trước báo nhận phòng khoảng 2h sáng và hỏi chỗ đậu ô tô.", list: [
+    { n:"Green Hotel Nha Trang", p:"từ ~440K", d:"Gần trung tâm, có chỗ đậu xe riêng, đánh giá 8,4/10" },
+    { n:"Khách sạn Cozy Nha Trang", p:"hỏi giá", d:"2 sao, bãi đậu xe tự phục vụ, lễ tân 24/7, gần chợ đêm, đánh giá 9,0/10" },
+    { n:"Nha Trang Beach Hotel", p:"hỏi giá", d:"3 sao, 4 Trần Quang Khải, đối diện biển, bãi đậu xe miễn phí, lễ tân 24/24" },
+    { n:"Adamas Boutique Hotel Nha Trang", p:"hỏi giá", d:"Cách biển ~5 phút đi bộ, chỗ đậu xe riêng miễn phí, có hồ bơi" },
+    { n:"Alana Nha Trang Beach Hotel", p:"từ ~900K", d:"Gần biển, đánh giá 8,8/10 (mức trên của ngân sách)" },
   ]},
-  danang: { title: "Đà Nẵng (đêm 30/1, cần đi bộ được tới cầu Rồng)", tip: "Ưu tiên chỗ có đậu xe ô tô; tối thứ Bảy khu cầu Rồng rất đông.", list: [
-    { n:"Kay Han Riverfront Hotel Da Nang", tier:1, d:"Cách cầu Rồng ~0,7 km, có chỗ đậu xe riêng; từ khoảng 516.000đ/đêm" },
-    { n:"Khách sạn Vanda Đà Nẵng", tier:2, d:"Cách cầu Rồng ~0,55 km, phòng hướng cầu Rồng/sông Hàn; từ khoảng 1,27 triệu/đêm" },
-    { n:"Novotel Danang Premier Han River", tier:3, d:"36 Bạch Đằng, ven sông Hàn" },
+  danang: { title: "Đà Nẵng (đêm 30/1, đi bộ được tới cầu Rồng)", tip: "Ưu tiên chỗ có đậu ô tô; tối thứ Bảy khu cầu Rồng rất đông, nên gửi xe ở khách sạn rồi đi bộ.", list: [
+    { n:"Kay Han Riverfront Hotel Da Nang", p:"từ ~520K", d:"Cách cầu Rồng ~0,7 km, chỗ đậu xe riêng, đánh giá 9,0/10" },
+    { n:"Doha Central Bliss Đà Nẵng by Haviland", p:"từ ~540K", d:"Cách cầu Rồng ~1,5 km, có chỗ đậu xe công cộng, đánh giá 9,0/10" },
+    { n:"Khách sạn Sông Hàn Đà Nẵng", p:"hỏi giá", d:"Ven sông Hàn, bãi đỗ xe miễn phí, lễ tân 24h" },
+    { n:"Bean's House Riverfront Đà Nẵng", p:"hỏi giá", d:"Ven sông, đậu xe miễn phí (bãi ngoài khuôn viên)" },
+    { n:"Khách sạn KaKa Đà Nẵng", p:"hỏi giá", d:"22 Bạch Đằng, ngay sông Hàn, lễ tân 24 giờ – hỏi trước chỗ đậu ô tô" },
   ]},
   hue: { title: "Huế (đêm 31/1, gần sông Hương, phố đi bộ)", tip: "Gần cầu Trường Tiền thì tối đi bộ chơi được, không cần lấy xe.", list: [
-    { n:"Khách sạn Như Phú Huế", tier:1, d:"3,5 sao, có bãi đậu xe có người trông, phòng gia đình" },
-    { n:"Century Riverside Hue", tier:2, d:"49 Lê Lợi, sát sông Hương, nhìn thấy cầu Trường Tiền, gần phố đi bộ" },
-    { n:"Khách sạn Saigon Morin Huế", tier:3, d:"Ngay đầu cầu Trường Tiền, có hồ bơi" },
+    { n:"Khách sạn Moonlight Huế", p:"từ ~610K", d:"4 sao, 20 Phạm Ngũ Lão, cách cầu Trường Tiền ~500 m, đỗ xe miễn phí, hồ bơi" },
+    { n:"Khách sạn Như Phú Huế", p:"hỏi giá", d:"3,5 sao, bãi đậu xe miễn phí có người trông, phòng gia đình" },
+    { n:"Alba Spa Hotel Huế", p:"từ ~780K", d:"29 Trần Quang Khải, cách sông Hương ~500 m, đỗ xe miễn phí, có phòng gia đình" },
+    { n:"Park View Hotel Huế", p:"từ ~900K", d:"Đỗ xe miễn phí có người phục vụ, hồ bơi (mức trên của ngân sách)" },
+    { n:"Khách sạn Mường Thanh Holiday Huế", p:"hỏi giá", d:"38 Lê Lợi, nhìn ra sông Hương, bãi đỗ xe có thu phí" },
   ]},
 };
-const TIER = {1:["Tiết kiệm","t1"],2:["Tầm trung","t2"],3:["Cao cấp","t3"]};
+
+/* ===================== DANH BẠ CỨU HỘ DỌC TUYẾN =====================
+   Nguồn: Google Maps (tìm "cứu hộ ô tô" và "Toyota" quanh từng thành phố), ngày 26/12/2026.
+   Mỗi dòng: [loại, tên, số điện thoại, ghi chú (địa chỉ · giờ · đánh giá)] */
+const RESCUE = [
+  { id:"dongnai", name:"Long Thành – Dầu Giây", prov:"Đồng Nai · cao tốc TP.HCM – Long Thành – Dầu Giây", alias:"dong nai long thanh dau giay bien hoa", pos:[10.78,106.95], list:[
+    ["Cứu hộ","Cty cứu hộ sửa chữa 702","0962 702 702","Bưng Môn, Long Thành · 24/7 · ★5,0 (11)"],
+    ["Cứu hộ","Cứu hộ cao tốc (Long Thành)","0932 805 805","KP An Lâm, Long Thành · 24/7 · ★5,0 (7)"],
+    ["Cứu hộ","Cứu hộ Long Thành","0912 396 130","Cầu Xéo, Long Thành · 24/7 · ★5,0 (5)"],
+    ["Toyota","Toyota Long Thành","0901 893 566","1797 QL51, Long Thành · giờ hành chính · ★4,9 (739)"],
+  ]},
+  { id:"phanthiet", name:"Phan Thiết", prov:"Bình Thuận cũ (nay thuộc Lâm Đồng) · cao tốc Phan Thiết – Dầu Giây, Vĩnh Hảo – Phan Thiết", alias:"phan thiet binh thuan lam dong", pos:[10.93,108.10], list:[
+    ["Cứu hộ","Cứu hộ giao thông Bình Thuận 24h","0975 770 077","99 Trường Chinh (QL1A), Phan Thiết · 24/7 · ★4,8 (38)"],
+    ["Cứu hộ","Cứu hộ Bình Thuận 24G","0965 663 499","70 Phạm Huy Thông, Phan Thiết · 24/7 · ★4,5 (29)"],
+    ["Cứu hộ","Cứu hộ cao tốc Phan Thiết 24G","0933 032 016","Gần nút cao tốc phía tây Phan Thiết · 24/7"],
+    ["Lốp","Hồng Thạnh – Lốp ô tô","0919 213 721","Phan Thiết · đến 18:00 · ★4,6 (83)"],
+    ["Toyota","Toyota Bình Thuận","0931 533 179","Phan Thiết · giờ hành chính · ★4,6 (17)"],
+  ]},
+  { id:"phanrang", name:"Phan Rang", prov:"Ninh Thuận cũ (nay thuộc Khánh Hòa) · cao tốc Vĩnh Hảo – Cam Lâm", alias:"phan rang thap cham ninh thuan khanh hoa", pos:[11.565,108.99], list:[
+    ["Lốp","Vá vỏ lốp lưu động Tèo Nhỏ 24/7","0938 906 007","Phan Rang · 24/7 · ★4,6 (117)"],
+    ["Cứu hộ","Trạm cứu hộ giao thông 24/7","0908 102 314","11 Lê Duẩn, Phan Rang · ★3,9 (12)"],
+    ["Gara","Garage ô tô Nam Phương Auto","0977 156 399","62 Lê Duẩn, Phan Rang · đến 18:30 · ★4,7 (23)"],
+    ["Toyota","Trạm bảo dưỡng Toyota Nha Trang tại Ninh Thuận","0912 909 032","Phan Rang · giờ hành chính · ★4,7 (28)"],
+  ]},
+  { id:"camranh", name:"Cam Ranh – Cam Lâm", prov:"Khánh Hòa · cao tốc Cam Lâm – Nha Trang", alias:"cam ranh cam lam khanh hoa", pos:[11.92,109.16], list:[
+    ["Cứu hộ","Kích bình cứu hộ – Sửa chữa ô tô Cam Ranh","0335 513 154","Đường Hùng Vương, Cam Ranh · 24/7 · ★5,0 (3)"],
+    ["Cứu hộ","Xe cẩu cứu hộ Cam Ranh","0911 424 288","106 Hùng Vương, Cam Ranh · 24/7"],
+    ["Gara","Huy Hoàng Auto","0905 751 005","444 Hùng Vương, Cam Ranh · 24/7 · ★4,3 (16)"],
+  ]},
+  { id:"nhatrang", name:"Nha Trang", prov:"Khánh Hòa · xuống cao tốc ở Suối Dầu, lên lại ở Tân Định (Ninh Hòa)", alias:"nha trang khanh hoa ninh hoa suoi dau", pos:[12.24,109.19], list:[
+    ["Cứu hộ","Dịch vụ xe cẩu cứu hộ Nha Trang","0905 603 979","48 AH1 (QL1), Nha Trang · 24/7 · ★5,0 (14)"],
+    ["Cứu hộ","Cứu hộ giao thông Nha Trang – Quốc Huy","0947 448 844","Bắc Nha Trang · 24/7 · ★4,5 (17)"],
+    ["Gara","Sửa chữa ô tô lưu động Nha Trang – Trọng Nguyễn","0383 839 357","Nha Trang · 24/7 · ★5,0 (3)"],
+    ["Toyota","Toyota Nha Trang","0912 909 032","Km5 đường 23/10, Tây Nha Trang · giờ hành chính · ★4,5 (372)"],
+  ]},
+  { id:"tuyhoa", name:"Tuy Hòa", prov:"Phú Yên cũ (nay thuộc Đắk Lắk) · cao tốc Vân Phong – Chí Thạnh", alias:"tuy hoa phu yen dak lak song cau chi thanh", pos:[13.09,109.30], list:[
+    ["Cứu hộ","Cty TNHH Cứu hộ giao thông Phú Yên","0989 810 810","Tuy Hòa · 24/7 · ★5,0 (5)"],
+    ["Cứu hộ","Thiên Lộc Phát – Cứu hộ giao thông Phú Yên","0905 473 545","Tuy Hòa · 24/7 · ★5,0 (6)"],
+    ["Cứu hộ","Cứu hộ kích bình ô tô Tuy Hòa","0889 756 931","Tuy Hòa · 24/7 · ★5,0 (10)"],
+    ["Gara","Cứu hộ cao tốc – gara lưu động (Sông Cầu)","0879 559 915","Phía bắc Tuy Hòa, gần cao tốc · 24/7"],
+    ["Toyota","Toyota Dũng Tiến Phú Yên","1800 789999","233 Đại lộ Hùng Vương, Tuy Hòa · giờ hành chính · ★4,7 (158)"],
+  ]},
+  { id:"quynhon", name:"Quy Nhơn – Phù Mỹ", prov:"Bình Định cũ (nay thuộc Gia Lai) · cao tốc Chí Thạnh – Quy Nhơn – Hoài Nhơn", alias:"quy nhon binh dinh gia lai phu my phu cat", pos:[13.78,109.22], list:[
+    ["Cứu hộ","Cứu hộ ô tô Bình Định Vân Tình","0974 116 116","55 Lạc Long Quân, Quy Nhơn · 24/7 · ★5,0 (15)"],
+    ["Cứu hộ","Cứu hộ ô tô Quy Nhơn Danh Cường","0977 755 511","Nguyễn Tất Thành, Quy Nhơn · 24/7 · ★4,9 (15)"],
+    ["Gara","Garage Tấn Hiếu Quy Nhơn","0987 041 236","29 Điện Biên Phủ, Quy Nhơn · 24/7 · ★4,7 (31)"],
+    ["Toyota","Toyota Bình Định","0972 494 434","278A Nguyễn Thị Định, Quy Nhơn · giờ hành chính · ★4,0 (70)"],
+  ]},
+  { id:"hoainhon", name:"Hoài Nhơn", prov:"Bình Định cũ (nay thuộc Gia Lai) · cao tốc Hoài Nhơn – Quảng Ngãi", alias:"hoai nhon tam quan bong son binh dinh gia lai", pos:[14.42,109.02], list:[
+    ["Gara","Gara ô tô Hoài Nhơn – Cứu hộ & sửa chữa lưu động (Sửa xe Thành)","0356 612 662","Hoài Nhơn · 24/7 · ★5,0 (5)"],
+    ["Cứu hộ","VETC Cứu hộ toàn quốc","1900 6010","Điều xe cứu hộ gần nhất · 24/7"],
+  ]},
+  { id:"quangngai", name:"Quảng Ngãi", prov:"Quảng Ngãi · cao tốc Đà Nẵng – Quảng Ngãi", alias:"quang ngai binh son dung quat", pos:[15.12,108.80], list:[
+    ["Cứu hộ","Cứu hộ Quảng Ngãi (Cứu hộ Sơn Tùng)","0905 597 474","34 Võ Thị Sáu, Quảng Ngãi · 24/7 · ★5,0 (38)"],
+    ["Gara","Garage ô tô Quang Trường (Cứu hộ giao thông Quảng Ngãi)","0978 800 009","Quảng Ngãi · 24/7 · ★4,7 (71)"],
+    ["Cứu hộ","Cứu hộ ô tô cao tốc Quảng Ngãi – Đà Nẵng","0914 390 871","Bình Sơn, gần cao tốc · 24/7 · ★5,0 (82)"],
+    ["Toyota","Toyota Tiến Thu Quảng Ngãi","1800 255898","Trương Quang Trọng, Quảng Ngãi · giờ hành chính · ★4,8 (103)"],
+  ]},
+  { id:"tamky", name:"Tam Kỳ", prov:"Quảng Nam cũ (nay thuộc Đà Nẵng) · cao tốc Đà Nẵng – Quảng Ngãi", alias:"tam ky quang nam hoi an da nang", pos:[15.57,108.47], list:[
+    ["Cứu hộ","Cứu hộ giao thông Tam Kỳ – Thái Bình An","0946 570 558","Ngọc Bích, Tam Kỳ · 24/7"],
+    ["Lốp","Vá lốp lưu động Tam Kỳ","0979 767 914","Ngã 4 Kỳ, Lý Thường Kiệt, Tam Kỳ · 24/7 · ★4,2 (9)"],
+    ["Lốp","Đạo lốp","0329 290 303","Tam Kỳ · 24/7"],
+    ["Toyota","Toyota Trang Lê Quảng Nam","0916 769 969","QL1A, Tam Kỳ · ★4,7 (58)"],
+  ]},
+  { id:"danang", name:"Đà Nẵng", prov:"Đà Nẵng · nút Túy Loan / QL14B", alias:"da nang hai chau son tra cam le hoa vang", pos:[16.05,108.20], list:[
+    ["Cứu hộ","Cứu hộ giao thông (394 Điện Biên Phủ)","0909 119 119","394 Điện Biên Phủ, Thanh Khê · 24/7 · ★5,0 (66)"],
+    ["Cứu hộ","Cứu hộ ô tô Đà Nẵng 24/7","0916 151 689","166 Cách Mạng Tháng 8, Cẩm Lệ · 24/7 · ★5,0 (9)"],
+    ["Cứu hộ","Cứu hộ kích bình ắc quy ô tô Đà Nẵng 24/24","0949 784 343","Hải Châu · 24/7 · ★5,0 (19)"],
+    ["Gara","Cứu hộ ô tô Đà Nẵng – Đất Việt Auto","0905 552 070","168 Cách Mạng Tháng 8 · đến 22:00 · ★5,0 (10)"],
+    ["Toyota","Toyota Đà Nẵng","0901 968 998","69–71 Duy Tân, Hải Châu · giờ hành chính · ★4,2 (235)"],
+    ["Toyota","Toyota Okayama Đà Nẵng","0901 987 070","09 Phạm Hùng, Cẩm Lệ · giờ hành chính · ★4,8 (189)"],
+  ]},
+  { id:"hue", name:"Huế", prov:"TP Huế · cao tốc La Sơn – Túy Loan, Cam Lộ – La Sơn (đoạn đang mở rộng)", alias:"hue thua thien phu loc la son phu bai", pos:[16.46,107.59], list:[
+    ["Gara","Garage ô tô Tiến Quân","0935 612 046","Nguyễn Đức Tâm, Huế · 24/7 · ★5,0 (26)"],
+    ["Cứu hộ","Cứu hộ giao thông Đức Phúc (ngã 3 La Sơn)","0866 881 943","La Sơn, Phú Lộc – gần cao tốc · 24/7 · ★5,0 (8)"],
+    ["Lốp","Cứu hộ lốp Huế – Bình Lốp","0898 181 918","Kiệt 44 Hoàng Thị Loan, Huế · 24/7 · ★5,0 (27)"],
+    ["Lốp","Hai Quỳnh Lốp cứu hộ 24/24","0889 230 107","Huế · 24/7 · ★4,2 (17)"],
+    ["Toyota","Toyota Huế","1900 8205","Lô C Tố Hữu, An Cựu · giờ hành chính · ★4,6 (92)"],
+  ]},
+  { id:"dongha", name:"Đông Hà", prov:"Quảng Trị · cao tốc Cam Lộ – La Sơn, Vạn Ninh – Cam Lộ", alias:"dong ha quang tri cam lo", pos:[16.81,107.10], list:[
+    ["Cứu hộ","Cứu hộ Quảng Trị","0914 145 384","48 Bà Triệu · 24/7 · ★5,0 (28)"],
+    ["Cứu hộ","Ắc quy Vĩnh Phú – cứu hộ 24/7","0905 303 454","Đông Hà · 24/7 · ★5,0 (94)"],
+    ["Cứu hộ","Cứu hộ giao thông Quảng Trị","0917 609 189","QL1A, Đông Hà · ★5,0 (5)"],
+    ["Gara","Huy Auto","0911 667 666","96 Trần Phú, Đông Hà · đến 21:30 · ★4,5 (29)"],
+    ["Toyota","Toyota PGS Quảng Trị","0916 339 070","QL1A, Đông Hà · giờ hành chính · ★4,1 (63)"],
+  ]},
+  { id:"donghoi", name:"Đồng Hới", prov:"Quảng Bình cũ (nay thuộc Quảng Trị) · cao tốc Vũng Áng – Bùng – Vạn Ninh", alias:"dong hoi quang binh quang tri bo trach", pos:[17.47,106.62], list:[
+    ["Cứu hộ","Cứu hộ ắc quy Quảng Bình","0972 424 837","Nguyễn Hữu Cảnh, Đồng Hới · 24/7 · ★5,0 (57)"],
+    ["Lốp","Cứu hộ lốp ắc quy – Lốp ô tô Lành Thanh","0772 573 573","Đồng Hới · 24/7 · ★4,4 (60)"],
+    ["Lốp","Cứu hộ lốp Quảng Bình – Mạnh Huy","0912 333 531","89 Hà Huy Tập, Đồng Hới · 24/7 · ★4,1 (30)"],
+    ["Lốp","Cứu hộ lốp ô tô Quảng Bình 24/24","0388 668 873","Phía tây Đồng Hới, gần cao tốc · 24/7 · ★5,0 (3)"],
+    ["Toyota","Toyota Quảng Bình","0232 3849 999","204 Lý Thường Kiệt, Đồng Hới · giờ hành chính · ★4,4 (62)"],
+  ]},
+  { id:"hatinh", name:"Hà Tĩnh", prov:"Hà Tĩnh · cao tốc Bãi Vọt – Hàm Nghi – Vũng Áng", alias:"ha tinh ky anh vung ang", pos:[18.34,105.90], list:[
+    ["Cứu hộ","Cứu hộ giao thông 24/24 (Hà Tĩnh)","0944 666 116","Hà Tĩnh · 24/7 · ★5,0 (45)"],
+    ["Cứu hộ","Cứu hộ ô tô Hà Tĩnh","0879 256 699","Hà Tĩnh · 24/7 · ★4,7 (15)"],
+    ["Cứu hộ","Cứu hộ Dương Gia","0888 891 996","Hà Tĩnh · 24/7 · ★4,2 (19)"],
+    ["Cứu hộ","Cứu hộ giao thông Trường Hải","0972 116 116","420 Hà Huy Tập, Hà Tĩnh · 24/7 · ★4,3 (9)"],
+    ["Toyota","Toyota Phú Tài Đức Hà Tĩnh","","15 Trần Phú, Hà Tĩnh · Google Maps ghi mở cả ngày · ★4,7 (106) · chưa có số trên Maps"],
+  ]},
+  { id:"vinh", name:"Vinh", prov:"Nghệ An · cao tốc Diễn Châu – Bãi Vọt", alias:"vinh nghe an dien chau cua lo", pos:[18.68,105.68], list:[
+    ["Lốp","Lốp lưu động Nghĩa Linh – cứu hộ ắc quy","0945 642 999","Vinh · 24/7 · ★4,0 (8)"],
+    ["Lốp","Cứu hộ lốp 24H (Vinh)","0973 244 911","AH1, Vinh · 24/7 · ★5,0 (2)"],
+    ["Gara","Gara Lộc Thúy Vinh","0912 414 115","Vinh · đến 19:00 · ★5,0 (3)"],
+    ["Gara","Gara ô tô Minh Nam (vá lốp, cứu hộ)","0965 994 968","21 Tô Hiến Thành, Vinh · đến 18:00 · ★5,0 (5)"],
+    ["Toyota","Toyota Vinh","0918 668 982","19 Quang Trung, Vinh · ★4,4 (202)"],
+    ["Toyota","Toyota Sông Lam","0898 489 989","Đại lộ Vinh – Cửa Lò · giờ hành chính · ★4,4 (247)"],
+  ]},
+  { id:"thanhhoa", name:"Thanh Hóa", prov:"Thanh Hóa · cao tốc Mai Sơn – QL45 – Nghi Sơn – Diễn Châu", alias:"thanh hoa nghi son sam son", pos:[19.80,105.78], list:[
+    ["Cứu hộ","Cứu hộ ô tô Thanh Hóa 24/24 – kích bình, ắc quy","0968 333 548","100 Cao Sơn, Thanh Hóa · 24/7 · ★5,0 (397)"],
+    ["Lốp","Cứu hộ lốp Thanh Hương – vá lốp lưu động","0987 644 409","Thanh Hóa · 24/7 · ★4,8 (94)"],
+    ["Gara","Garage Sang Tươi – Cứu hộ giao thông Thanh Hóa","0833 766 456","QL45, gần nút cao tốc · 24/7 · ★4,6 (28)"],
+    ["Cứu hộ","Cứu hộ cao tốc Nghệ An – Thanh Hóa – Hà Tĩnh","0838 648 567","Thanh Hóa · 24/7 · ★3,7 (3)"],
+    ["Toyota","Toyota Thanh Hóa","0839 223 636","Trần Phú, Thanh Hóa · giờ hành chính · ★4,8 (86)"],
+    ["Toyota","Toyota Doanh Thu – Thanh Hóa","0858 616 616","Võ Nguyên Giáp, Thanh Hóa · giờ hành chính · ★4,6 (131)"],
+  ]},
+  { id:"ninhbinh", name:"Ninh Bình", prov:"Ninh Bình · cao tốc Cao Bồ – Mai Sơn, Cầu Giẽ – Ninh Bình", alias:"ninh binh tam diep hoa lu mai son", pos:[20.25,105.97], list:[
+    ["Cứu hộ","Cứu hộ Ninh Bình – Tuấn Kiểm","0988 812 116","Ninh Bình · 24/7 · ★4,9 (54)"],
+    ["Cứu hộ","Cứu hộ Ninh Bình – Sửa chữa ô tô Việt Anh","0789 789 119","Ninh Bình · 24/7 · ★5,0 (8)"],
+    ["Lốp","Cứu hộ lốp Ninh Bình – Quách Tỉnh","0931 696 262","Đường 477, Ninh Bình · 24/7 · ★4,7 (63)"],
+    ["Lốp","Làm lốp cứu hộ Ninh Bình","0916 965 027","918 QL1A · 24/7 · ★4,7 (20)"],
+    ["Toyota","Toyota Ninh Bình","0989 493 985","KCN Phúc Sơn, Hoa Lư · giờ hành chính · ★4,5 (86)"],
+  ]},
+  { id:"phuly", name:"Phủ Lý", prov:"Hà Nam cũ (nay thuộc Ninh Bình) · cao tốc Cầu Giẽ – Ninh Bình", alias:"phu ly ha nam ninh binh liem tuyen cau gie", pos:[20.54,105.91], list:[
+    ["Cứu hộ","Cứu hộ giao thông ô tô Hà Nam (cao tốc Cầu Giẽ – Ninh Bình)","0965 200 796","Phủ Lý · 24/7 · ★4,9 (200)"],
+    ["Cứu hộ","Cứu hộ giao thông Hà Nam","0919 563 465","Phủ Lý · 24/7 · ★5,0 (66)"],
+    ["Lốp","Cứu hộ lốp 24h (Phủ Lý)","0968 790 268","Gần bến xe Phủ Lý · 24/7 · ★4,0 (8)"],
+    ["Toyota","Toyota Hà Nam 3S","0934 716 666","Km7 QL1A · giờ hành chính · ★4,3 (129)"],
+  ]},
+  { id:"hungyen", name:"Yên Mỹ – Phố Nối", prov:"Hưng Yên · nút Yên Mỹ, cao tốc Hà Nội – Hải Phòng", alias:"hung yen yen my pho noi van lam", pos:[20.89,106.03], list:[
+    ["Lốp","Cứu hộ lốp cao tốc Hà Nội – Hải Phòng","0342 793 256","Gần nút Yên Mỹ · 24/7 · ★4,5 (8)"],
+    ["Lốp","Cứu hộ lốp (QL39A)","0981 105 333","QL39A, Yên Mỹ · 24/7 · ★5,0 (5)"],
+    ["Lốp","Cửa hàng lốp và cứu hộ lốp Minh Thơi","0974 590 200","Yên Mỹ · 24/7 · ★4,7 (3)"],
+    ["Gara","Gara Bắc Hưng Yên","0988 085 393","Phố Nối · đến 19:00 · ★4,8 (8)"],
+    ["Toyota","Toyota Hưng Yên – Chi nhánh Văn Lâm","0936 940 266","68 Chợ Đường Cái, Văn Lâm · giờ hành chính · ★4,5 (104)"],
+  ]},
+  { id:"haiphong", name:"Hải Phòng", prov:"Hải Phòng · cao tốc Hà Nội – Hải Phòng, ra ở Dương Kinh", alias:"hai phong hai duong duong kinh an duong", pos:[20.84,106.68], list:[
+    ["Lốp","Cứu hộ lốp ô tô ắc quy Hải Phòng","0336 214 521","Hải Phòng · 24/7 · ★5,0 (69)"],
+    ["Lốp","Cứu hộ lốp Hải Phòng","0979 052 326","139 Máng Nước · 24/7 · ★4,6 (15)"],
+    ["Cứu hộ","Cứu hộ cẩu kéo xe cao tốc Hải Phòng","0974 614 414","Km36 QL10 · ★3,7 (18)"],
+    ["Gara","Gara sửa chữa & cứu hộ ô tô Trường Thành","0828 495 868","Hải Phòng · đến 17:30 · ★4,3 (65)"],
+    ["Toyota","Toyota Hải Phòng","0225 3641 785","274 Lạch Tray · giờ hành chính · ★4,8 (98)"],
+    ["Toyota","Toyota Nankai Hải Phòng","0796 337 688","Km88 đường 5 mới · giờ hành chính · ★4,8 (266)"],
+  ]},
+];
+const RESCUE_ALL = [
+  ["Cứu hộ","VETC Cứu hộ toàn quốc","1900 6010","Tổng đài 24/7, điều xe cứu hộ gần nhất ở mọi tỉnh"],
+  ["Toyota","Tổng đài Toyota Việt Nam","1800 1524","Miễn cước · hỏi đại lý/trạm dịch vụ Toyota gần nhất"],
+];
 
 /* ===================== HÌNH HỌC ===================== */
 const R = 6371;
@@ -397,9 +565,36 @@ function getNowAndPos() {
   return { pos: lastPos ? [lastPos.lat, lastPos.lng] : null, now: new Date(), acc: lastPos ? lastPos.acc : null };
 }
 
+/* ===================== CỨU HỘ ===================== */
+const norm = s => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[đĐ]/g, "d").toLowerCase();
+const telOf = p => "tel:" + String(p).replace(/[^\d+]/g, "");
+function contactHTML(c, areaName) {
+  const [kind, name, phone, note] = c;
+  return `<div class="hotel"><div class="row between"><span class="nm">${esc(name)}</span><span class="tag ${kind === "Toyota" ? "t2" : kind === "Cứu hộ" ? "t3" : "t1"}">${esc(kind)}</span></div><div class="muted small">${esc(note)}</div>
+    <div class="row" style="margin-top:6px;gap:6px">${phone ? `<a class="btn small primary" href="${telOf(phone)}">📞 ${esc(phone)}</a>` : ""}<a class="btn small" href="${searchUrl(name + (areaName ? ", " + areaName : ""))}" target="_blank" rel="noopener">Bản đồ</a></div></div>`;
+}
+function areaHTML(A) { return `<div class="muted small">${esc(A.prov)}</div>` + A.list.map(c => contactHTML(c, A.name)).join(""); }
+let rescueQ = "";
+function renderRescueList() {
+  const q = norm(rescueQ.trim());
+  const shown = q ? RESCUE.filter(A => norm(A.name + " " + A.prov + " " + A.alias).includes(q)) : RESCUE;
+  $("rescueList").innerHTML = shown.length ? shown.map(A => `<details ${q && shown.length <= 2 ? "open" : ""}><summary>${esc(A.name)} <span class="muted small">· ${A.list.length} số</span></summary>${areaHTML(A)}</details>`).join("")
+    : `<div class="muted">Không thấy khu vực “${esc(rescueQ)}”. Dùng các nút “Tìm gần vị trí xe” bên dưới hoặc gọi số toàn quốc.</div>`;
+}
+function renderRescue(pos) {
+  const c = $("rescueNear"); if (!c) return;
+  if (!pos) { c.innerHTML = `<h2>Cứu hộ gần bạn</h2><div class="muted">Chưa có vị trí. Bấm “Kiểm tra lại” ở trên cùng để trang tự hiện số của khu vực xe đang đi qua, hoặc tìm theo tỉnh bên dưới.</div>`; return; }
+  const near = RESCUE.map(A => ({ A, d: hav(pos, A.pos) })).sort((a, b) => a.d - b.d);
+  const [n1, n2] = near;
+  if (n1.d > 90) { c.innerHTML = `<h2>Cứu hộ gần bạn</h2><div class="muted">Xe đang cách khu vực gần nhất (${esc(n1.A.name)}) khoảng ${Math.round(n1.d)} km. Gọi số toàn quốc hoặc dùng nút “Tìm gần vị trí xe”.</div>` + RESCUE_ALL.map(x => contactHTML(x)).join(""); return; }
+  c.innerHTML = `<h2>Cứu hộ gần bạn: ${esc(n1.A.name)}</h2><div class="muted small">Cách trung tâm khu vực khoảng ${Math.round(n1.d)} km</div>${areaHTML(n1.A)}
+    <details style="margin-top:6px"><summary>Khu vực gần thứ hai: ${esc(n2.A.name)} (~${Math.round(n2.d)} km)</summary>${areaHTML(n2.A)}</details>`;
+}
+
 function render() {
   const { pos, now, acc } = getNowAndPos();
   lastNow = now;
+  renderRescue(pos);
   $("demoNote").hidden = !demo;
   if (demo) $("demoNote").textContent = `Chế độ thử: giả lập lúc ${fmtHM(now)} ${fmtDay(now)}. Tắt ở cuối trang để dùng GPS thật.`;
   const tripStart = DAYS[0].items[0].s;
@@ -489,7 +684,7 @@ function renderCity(now, pos, loc) {
 
 function hotelHTML(city) {
   const H = HOTELS[city];
-  return `<div class="muted small">${esc(H.tip)}</div>` + H.list.map(h => `<div class="hotel"><div class="row between"><span class="nm">${esc(h.n)}</span><span class="tag ${TIER[h.tier][1]}">${TIER[h.tier][0]}</span></div><div class="muted">${esc(h.d)}</div>
+  return `<div class="muted small">${esc(H.tip)}</div>` + H.list.map(h => `<div class="hotel"><div class="row between"><span class="nm">${esc(h.n)}</span><span class="tag ${h.p === "hỏi giá" ? "" : "t1"}">${esc(h.p)}</span></div><div class="muted">${esc(h.d)}</div>
     <div class="row" style="margin-top:6px;gap:6px"><a class="btn small" href="${searchUrl(h.n)}" target="_blank" rel="noopener">Xem trên Google Maps</a><button class="btn small" data-pick="${city}" data-name="${esc(h.n)}">Chọn làm điểm ngủ</button></div></div>`).join("");
 }
 function renderHotelCard(city, title) {
@@ -564,6 +759,12 @@ function init() {
   const near = [["Đại lý Toyota gần nhất","đại lý Toyota"],["Vá lốp ô tô gần nhất","vá lốp ô tô"],["Cứu hộ ô tô gần nhất","cứu hộ ô tô"],["Gara ô tô gần nhất","gara ô tô"],["Trạm xăng gần nhất","trạm xăng"],["Bệnh viện gần nhất","bệnh viện"]];
   $("nearBtns").innerHTML = near.map(([t, q]) => `<a class="btn" href="${searchUrl(q)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
   $("autoTrack").checked = store.get("auto", "0") === "1"; $("autoTrack").addEventListener("change", e => setAuto(e.target.checked)); setAuto($("autoTrack").checked);
+  $("rescueQ").addEventListener("input", e => { rescueQ = e.target.value; renderRescueList(); });
+  $("rescueAll").innerHTML = RESCUE_ALL.map(x => contactHTML(x)).join("");
+  renderRescueList();
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    navigator.serviceWorker.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { $("offlineLine").innerHTML = "✔ Máy này đã lưu trang để mở khi mất sóng (lịch trình, khách sạn, danh bạ cứu hộ). Bản đồ nền và nút Google Maps vẫn cần mạng."; }).catch(() => {});
+  }
   syncDemo(); renderTrip(); renderHotelsAll();
   render(); refresh();
   setInterval(() => { if (!demo) render(); }, 60000);
