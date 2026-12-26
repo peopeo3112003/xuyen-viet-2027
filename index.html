@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Xuyên Việt 2027">
+<meta name="theme-color" content="#1f6feb">
+<title>Trợ lý lộ trình – Xuyên Việt 2027</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6feb'/%3E%3Cpath d='M18 44 L32 14 L46 44 L32 36 Z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--text:#1b1f24;--muted:#5b6470;--line:#e3e6ea;--accent:#1f6feb;--accent-bg:#e8f0fe;--ok:#1a7f37;--ok-bg:#e6f4ea;--warn:#9a6700;--warn-bg:#fff4d6;--bad:#cf222e;--bad-bg:#ffebe9;--radius:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--card:#161b22;--text:#e6edf3;--muted:#9aa4af;--line:#30363d;--accent:#4c8dff;--accent-bg:#132442;--ok:#3fb950;--ok-bg:#12261b;--warn:#d29922;--warn-bg:#2b2111;--bad:#ff7b72;--bad-bg:#2d1416}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;padding-bottom:72px}
+header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 14px calc(10px) 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:16px;margin:0;font-weight:600}
+header .sub{font-size:12px;color:var(--muted)}
+main{max-width:640px;margin:0 auto;padding:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-bottom:12px}
+.label{font-size:12px;color:var(--muted);margin-bottom:2px}
+.big{font-size:18px;font-weight:600;margin:2px 0}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:10px 12px;font-size:14px;cursor:pointer;text-decoration:none;min-height:42px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+.btn.block{width:100%}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.small{min-height:34px;padding:6px 10px;font-size:13px}
+.status{border-radius:10px;padding:10px 12px;margin:10px 0}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.warn{background:var(--warn-bg);color:var(--warn)}
+.status.bad{background:var(--bad-bg);color:var(--bad)}
+.status.info{background:var(--accent-bg);color:var(--accent)}
+.status b{display:block;font-size:15px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.bar>div{height:100%;background:var(--accent)}
+.list{border-top:1px solid var(--line);margin-top:8px}
+.li{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);align-items:flex-start}
+.li:last-child{border-bottom:none}
+.li .ic{width:26px;flex:none;text-align:center;font-size:16px}
+.li .tx{flex:1}
+.li .rt{font-size:12px;color:var(--muted);white-space:nowrap;text-align:right}
+.li.done{opacity:.5}
+.li.now{background:var(--accent-bg);border-radius:8px;padding-left:6px;padding-right:6px}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--accent-bg);color:var(--accent);margin-left:4px}
+.tag.t1{background:var(--ok-bg);color:var(--ok)}.tag.t2{background:var(--accent-bg);color:var(--accent)}.tag.t3{background:var(--warn-bg);color:var(--warn)}
+#map{height:240px;border-radius:10px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;background:none;border:none;color:var(--muted);padding:9px 0 8px;font-size:12px;cursor:pointer}
+nav.tabs button .i{display:block;font-size:19px;line-height:1.1}
+nav.tabs button[aria-selected="true"]{color:var(--accent);font-weight:600}
+.view{display:none}.view.on{display:block}
+h2{font-size:16px;margin:0 0 6px}
+h3{font-size:14px;margin:12px 0 4px}
+select,input[type=text],input[type=tel]{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--text);font-size:14px}
+input[type=range]{width:100%}
+details summary{cursor:pointer;font-weight:600;padding:4px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demo{border:1px dashed var(--warn);background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.small{font-size:12px}
+.hotel{padding:9px 0;border-bottom:1px solid var(--line)}
+.hotel:last-child{border-bottom:none}
+.hotel .nm{font-weight:600}
+footer{max-width:640px;margin:0 auto;padding:4px 14px 20px;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Trợ lý lộ trình · Xuyên Việt 2027</h1>
+    <div class="sub" id="hdrSub">Sài Gòn → Hải Phòng · 29/1 – 1/2/2027</div>
+  </div>
+  <button class="btn small primary" id="btnRefresh" aria-label="Kiểm tra lại vị trí và kế hoạch">↻ Kiểm tra lại</button>
+</header>
+
+<main>
+  <!-- HÔM NAY -->
+  <section class="view on" id="v-today" aria-label="Hôm nay">
+    <div class="demo" id="demoNote" hidden></div>
+    <div class="card" id="statusCard">
+      <div class="label" id="gpsLine">Chưa lấy vị trí. Bấm “Kiểm tra lại”.</div>
+      <div id="statusBody"><div class="big">Đang chuẩn bị…</div></div>
+    </div>
+    <div class="card" id="nextCard" hidden></div>
+    <div class="card" id="marksCard" hidden></div>
+    <div class="card" id="hotelCard" hidden></div>
+    <div class="card" id="mapCard"><div class="row between"><h2>Bản đồ</h2><span class="muted small">Đường xanh: chặng đang đi</span></div><div id="map" role="img" aria-label="Bản đồ lộ trình và vị trí xe"></div></div>
+    <div class="card">
+      <details>
+        <summary>Chế độ thử (xem trước khi đi)</summary>
+        <p class="muted">Giả lập xe đang ở một vị trí trên lộ trình để xem trang tính sớm/trễ thế nào.</p>
+        <label class="label" for="demoLeg">Chặng</label>
+        <select id="demoLeg"></select>
+        <label class="label" for="demoKm" style="margin-top:8px;display:block">Đã đi được: <span id="demoKmOut">0</span> km</label>
+        <input type="range" id="demoKm" min="0" max="389" step="1" value="120">
+        <label class="label" for="demoDelay" style="margin-top:8px;display:block">Đang trễ so với kế hoạch: <span id="demoDelayOut">0</span> phút</label>
+        <input type="range" id="demoDelay" min="-60" max="180" step="5" value="30">
+        <div class="grid2" style="margin-top:10px">
+          <button class="btn" id="demoOn">Bật chế độ thử</button>
+          <button class="btn" id="demoOff">Tắt, dùng GPS thật</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- CẢ CHUYẾN -->
+  <section class="view" id="v-trip" aria-label="Cả chuyến">
+    <div class="card"><h2>Lịch trình cả chuyến</h2><div class="muted">Giờ theo kế hoạch bản 4. Tốc độ lập lịch trung bình 60 km/h, ưu tiên cao tốc.</div></div>
+    <div id="tripDays"></div>
+  </section>
+
+  <!-- KHÁCH SẠN -->
+  <section class="view" id="v-hotel" aria-label="Khách sạn">
+    <div class="card"><h2>Khách sạn gợi ý</h2><div class="muted">Mỗi đêm 2 phòng nhỏ. Giá là mức tham khảo ngày thường trên các trang đặt phòng; sát Tết thường cao hơn – nên đặt sớm. Khi đã đặt, ghi tên khách sạn ở mục “Cài đặt” để nút dẫn đường đưa thẳng tới khách sạn.</div></div>
+    <div id="hotelAll"></div>
+  </section>
+
+  <!-- CỨU HỘ -->
+  <section class="view" id="v-help" aria-label="Cứu hộ">
+    <div class="card">
+      <h2>Gọi khẩn cấp</h2>
+      <div class="grid2">
+        <a class="btn danger" href="tel:112">112 · Cứu nạn</a>
+        <a class="btn danger" href="tel:113">113 · Công an</a>
+        <a class="btn danger" href="tel:114">114 · Cứu hỏa, cứu hộ</a>
+        <a class="btn danger" href="tel:115">115 · Cấp cứu</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Tìm gần vị trí xe</h2>
+      <div class="muted">Mở Google Maps tìm quanh chỗ bạn đang đứng.</div>
+      <div class="grid2" style="margin-top:8px" id="nearBtns"></div>
+    </div>
+    <div class="card">
+      <h2>Cứu hộ bảo hiểm của xe</h2>
+      <div class="muted">Ghi số tổng đài cứu hộ in trên giấy bảo hiểm vật chất xe. Số chỉ lưu trên máy này.</div>
+      <input type="tel" id="insPhone" placeholder="Ví dụ: số tổng đài 1900…" style="margin-top:8px">
+      <a class="btn block" id="insCall" style="margin-top:8px" href="#">Gọi cứu hộ bảo hiểm</a>
+    </div>
+    <div class="card">
+      <h2>Khi xe gặp sự cố trên cao tốc</h2>
+      <div class="list">
+        <div class="li"><div class="ic">1</div><div class="tx">Bật đèn khẩn cấp, cố đưa xe vào làn dừng khẩn cấp hoặc lề phải.</div></div>
+        <div class="li"><div class="ic">2</div><div class="tx">Cả nhà ra khỏi xe, đứng sau dải hộ lan, tránh xa làn xe chạy. Giữ chặt tay bé.</div></div>
+        <div class="li"><div class="ic">3</div><div class="tx">Đặt biển/tam giác cảnh báo phía sau xe từ xa.</div></div>
+        <div class="li"><div class="ic">4</div><div class="tx">Gọi cứu hộ (bảo hiểm hoặc số trên biển báo của cao tốc). Đọc số km trên cột mốc gần nhất.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CÀI ĐẶT -->
+  <section class="view" id="v-set" aria-label="Cài đặt">
+    <div class="card">
+      <h2>Tốc độ lập lịch</h2>
+      <div class="muted">Tốc độ trung bình đã tính cả lúc chậm (không phải tốc độ chạy).</div>
+      <select id="speedSel" style="margin-top:8px">
+        <option value="50">50 km/h (thận trọng)</option>
+        <option value="60" selected>60 km/h (theo kế hoạch)</option>
+        <option value="70">70 km/h</option>
+        <option value="80">80 km/h</option>
+      </select>
+    </div>
+    <div class="card">
+      <h2>Khách sạn đã đặt</h2>
+      <div class="muted">Ghi tên + địa chỉ khách sạn. Nút “Dẫn đường” sẽ đưa thẳng tới đó. Chỉ lưu trên máy này.</div>
+      <label class="label" for="hNhaTrang" style="margin-top:8px;display:block">Đêm 29/1 – Nha Trang</label><input type="text" id="hNhaTrang" placeholder="Tên khách sạn, Nha Trang">
+      <label class="label" for="hDaNang" style="margin-top:8px;display:block">Đêm 30/1 – Đà Nẵng</label><input type="text" id="hDaNang" placeholder="Tên khách sạn, Đà Nẵng">
+      <label class="label" for="hHue" style="margin-top:8px;display:block">Đêm 31/1 – Huế</label><input type="text" id="hHue" placeholder="Tên khách sạn, Huế">
+      <label class="label" for="hHome" style="margin-top:8px;display:block">Điểm về ở Hải Phòng</label><input type="text" id="hHome" placeholder="Mặc định: trung tâm Hải Phòng">
+    </div>
+    <div class="card">
+      <h2>Tự cập nhật</h2>
+      <label class="row"><input type="checkbox" id="autoTrack"> <span>Tự cập nhật vị trí khi trang đang mở (tốn pin hơn)</span></label>
+    </div>
+  </section>
+</main>
+
+<footer>Vị trí chỉ được tính ngay trên điện thoại của bạn, trang không gửi vị trí đi đâu. Bản đồ nền tải từ OpenStreetMap; nút dẫn đường mở Google Maps. Quãng đường đo trên Google Maps tháng 12/2026; giờ giấc là ước tính.</footer>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-v="v-today"><span class="i">◎</span>Hôm nay</button>
+  <button role="tab" aria-selected="false" data-v="v-trip"><span class="i">☰</span>Cả chuyến</button>
+  <button role="tab" aria-selected="false" data-v="v-hotel"><span class="i">⌂</span>Khách sạn</button>
+  <button role="tab" aria-selected="false" data-v="v-help"><span class="i">✚</span>Cứu hộ</button>
+  <button role="tab" aria-selected="false" data-v="v-set"><span class="i">⚙</span>Cài đặt</button>
+</nav>
+
+<script>
+/* ===================== DỮ LIỆU CHUYẾN ĐI ===================== */
+const GEOM = {"L1":[[10.77223,106.69753],[10.77808,106.73234],[10.79611,106.77494],[10.79085,106.82287],[10.78636,106.87052],[10.77811,106.91746],[10.76528,106.96352],[10.77743,107.01086],[10.80997,107.05809],[10.84507,107.09787],[10.83984,107.14064],[10.84015,107.1929],[10.85868,107.24258],[10.86553,107.29864],[10.88424,107.36364],[10.89927,107.41292],[10.89082,107.45901],[10.88025,107.50515],[10.86691,107.55359],[10.86881,107.60018],[10.85954,107.66638],[10.86182,107.71249],[10.85972,107.76045],[10.86441,107.80941],[10.87242,107.85975],[10.89197,107.90197],[10.9147,107.94987],[10.95047,107.98325],[10.99659,107.99851],[11.04431,108.08094],[11.07727,108.11379],[11.11419,108.15343],[11.16358,108.19885],[11.1935,108.23489],[11.22905,108.27502],[11.24742,108.31553],[11.25398,108.3693],[11.2596,108.42343],[11.26522,108.47543],[11.25746,108.53455],[11.24457,108.60211],[11.25726,108.64866],[11.27229,108.69429],[11.30905,108.72296],[11.35862,108.73655],[11.40711,108.76653],[11.445,108.80431],[11.48306,108.82969],[11.52676,108.84722],[11.58312,108.85358],[11.61804,108.88719],[11.65389,108.92267],[11.68655,108.95606],[11.70097,109.00214],[11.72887,109.04001],[11.77101,109.06417],[11.82143,109.07838],[11.86543,109.0852],[11.91097,109.10146],[11.94674,109.07821],[11.9937,109.08268],[12.02955,109.10533],[12.06731,109.11279],[12.11033,109.09553],[12.14527,109.06422],[12.1806,109.06771],[12.21575,109.07812],[12.25393,109.10549],[12.25702,109.15156],[12.24297,109.19387],[12.2388,109.19669]],"L2":[[12.2388,109.19669],[12.2747,109.19813],[12.31661,109.18753],[12.35846,109.19643],[12.39576,109.17856],[12.42515,109.13724],[12.46415,109.12257],[12.50355,109.13921],[12.5376,109.16239],[12.58384,109.17425],[12.6279,109.18628],[12.66787,109.20858],[12.7083,109.22678],[12.73733,109.25807],[12.77978,109.28849],[12.80622,109.32902],[12.83115,109.35724],[12.88212,109.37217],[12.92281,109.36314],[12.9646,109.3474],[13.00385,109.32703],[13.04137,109.30496],[13.07917,109.27515],[13.11202,109.25759],[13.15877,109.26944],[13.20592,109.26155],[13.24376,109.23516],[13.28722,109.21523],[13.32924,109.19836],[13.3759,109.19257],[13.42904,109.19937],[13.47365,109.1827],[13.51737,109.1819],[13.56186,109.18843],[13.60814,109.18534],[13.6576,109.17897],[13.70228,109.17539],[13.73716,109.14437],[13.78148,109.11574],[13.82561,109.09555],[13.85233,109.09494],[13.88902,109.11256],[13.92603,109.08805],[13.9649,109.06549],[14.01005,109.05845],[14.05405,109.04704],[14.09824,109.03902],[14.14299,109.046],[14.18708,109.05507],[14.23058,109.0704],[14.27349,109.07877],[14.3167,109.06626],[14.35393,109.03883],[14.39523,109.01892],[14.43875,109.0116],[14.47975,109.03396],[14.5255,109.03757],[14.5683,109.04944],[14.6115,109.05386],[14.65295,109.0646],[14.69552,109.06115],[14.72633,109.03181],[14.75697,109.00266],[14.78584,108.96786],[14.8283,108.94856],[14.87002,108.92951],[14.91204,108.90949],[14.958,108.89663],[15.00162,108.87527],[15.04077,108.85187],[15.08089,108.82912],[15.12291,108.81487],[15.16116,108.80403],[15.20479,108.79062],[15.24982,108.78187],[15.29147,108.76387],[15.33164,108.74176],[15.37169,108.72361],[15.4027,108.68901],[15.43203,108.65359],[15.45345,108.6125],[15.48539,108.5801],[15.52206,108.55306],[15.55022,108.51602],[15.56305,108.47401],[15.60056,108.45516],[15.63908,108.43048],[15.6783,108.40697],[15.71557,108.38019],[15.75263,108.35118],[15.78876,108.3222],[15.82278,108.29486],[15.86694,108.27099],[15.90375,108.24314],[15.94523,108.22148],[15.98763,108.20777],[16.02526,108.21917],[16.05839,108.23542],[16.06123,108.2272]],"L5":[[16.06807,108.2139],[16.06602,108.1909],[16.05644,108.1705],[16.06924,108.15155],[16.09044,108.14288],[16.10934,108.13038],[16.12802,108.11722],[16.13758,108.1112],[16.16014,108.10678],[16.21758,108.09215],[16.23683,108.0812],[16.25549,108.06594],[16.26461,108.04579],[16.2695,108.02857],[16.27096,108.00398],[16.27185,107.97894],[16.27238,107.95333],[16.27295,107.92879],[16.28244,107.90788],[16.26898,107.89219],[16.27379,107.86926],[16.28901,107.85265],[16.28842,107.83047],[16.29613,107.80971],[16.30928,107.79051],[16.32318,107.77142],[16.33103,107.74971],[16.35077,107.73856],[16.36972,107.72572],[16.38524,107.708],[16.40072,107.68775],[16.4152,107.66982],[16.42704,107.64909],[16.43747,107.6286],[16.44869,107.60802],[16.46362,107.5924],[16.46377,107.59]],"L6":[[16.46377,107.59],[16.48047,107.556],[16.50285,107.51525],[16.52726,107.47449],[16.55089,107.43751],[16.56028,107.39288],[16.58509,107.35508],[16.61149,107.31629],[16.64778,107.28852],[16.68067,107.25584],[16.71127,107.21649],[16.75116,107.19942],[16.77374,107.16095],[16.80218,107.12238],[16.83595,107.08958],[16.82864,107.04759],[16.82661,107.00447],[16.86787,106.99599],[16.90586,106.97119],[16.94698,106.95467],[16.98718,106.92691],[17.02176,106.90207],[17.0516,106.86897],[17.0909,106.85532],[17.12041,106.81927],[17.13117,106.7772],[17.16157,106.74335],[17.20225,106.71835],[17.23817,106.69147],[17.27726,106.6543],[17.3173,106.62846],[17.3607,106.62304],[17.40174,106.60672],[17.43766,106.57982],[17.47454,106.55326],[17.4924,106.56357],[17.53586,106.55816],[17.57552,106.53843],[17.61938,106.52951],[17.66032,106.51277],[17.69433,106.48226],[17.70802,106.44086],[17.75112,106.44187],[17.79434,106.43319],[17.84273,106.43397],[17.88494,106.44643],[17.92222,106.47337],[17.95454,106.46413],[17.97777,106.47584],[18.00873,106.45109],[18.02192,106.40583],[18.04659,106.36797],[18.05066,106.32162],[18.08051,106.28748],[18.12204,106.26114],[18.16182,106.23803],[18.18609,106.1934],[18.20358,106.14889],[18.21369,106.10252],[18.22656,106.05358],[18.24426,106.01007],[18.27127,105.97111],[18.30142,105.93333],[18.33468,105.89908],[18.36709,105.86485],[18.39786,105.82836],[18.43317,105.79233],[18.47125,105.76125],[18.5055,105.72826],[18.54231,105.70213],[18.58402,105.68901],[18.62437,105.70531],[18.65932,105.69471],[18.69407,105.67499],[18.73661,105.66013],[18.78095,105.64652],[18.83136,105.65224],[18.86558,105.6312],[18.89748,105.60219],[18.94152,105.60458],[18.98681,105.59897],[19.02798,105.58428],[19.07427,105.58528],[19.11687,105.6058],[19.15353,105.63692],[19.19044,105.67078],[19.23133,105.69765],[19.26858,105.71226],[19.3002,105.69945],[19.34884,105.69531],[19.39431,105.69544],[19.4417,105.68145],[19.48467,105.66385],[19.53164,105.65742],[19.57744,105.6659],[19.62277,105.67665],[19.68426,105.66731],[19.73963,105.66506],[19.78155,105.68675],[19.8278,105.69524],[19.86485,105.72238],[19.92029,105.73713],[19.96113,105.75806],[20.00829,105.77548],[20.05007,105.80491],[20.09447,105.8114],[20.13784,105.83301],[20.16694,105.86801],[20.17881,105.92904],[20.19364,105.97349],[20.22606,106.0075],[20.28299,106.01573],[20.3097,106.0415],[20.33231,106.08264],[20.35763,106.12268],[20.39716,106.14969],[20.43717,106.15351],[20.45297,106.2003],[20.43708,106.24823],[20.44665,106.28907],[20.47498,106.32667],[20.4989,106.36084],[20.54407,106.35819],[20.58584,106.36838],[20.62543,106.39264],[20.6533,106.43099],[20.67329,106.4737],[20.71305,106.49449],[20.75732,106.49404],[20.79064,106.51816],[20.8249,106.5476],[20.86186,106.57597],[20.8788,106.60993],[20.86396,106.65625],[20.85653,106.68236]]};
+const TZ = "+07:00";
+const T = (d, hm) => new Date(`${d}T${hm}:00${TZ}`);
+
+const CITY = {
+  nhatrang: { name: "Nha Trang", key: "hNhaTrang", def: "Nha Trang, Khánh Hòa", pos: [12.2388, 109.1967] },
+  danang:   { name: "Đà Nẵng",   key: "hDaNang",   def: "Cầu Rồng, Đà Nẵng",    pos: [16.0612, 108.2272] },
+  hue:      { name: "Huế",       key: "hHue",      def: "Cầu Trường Tiền, Huế", pos: [16.4638, 107.5900] },
+  haiphong: { name: "Hải Phòng", key: "hHome",     def: "Nhà hát lớn Hải Phòng", pos: [20.8565, 106.6824] },
+};
+
+const LEGS = [
+  { id: "L1", geom: "L1", title: "Sài Gòn → Nha Trang", from: "Sài Gòn", to: "nhatrang",
+    depart: T("2027-01-29","19:00"), arrive: T("2027-01-30","02:05"), km: 389, cap: 99,
+    events: [ {km:130, dur:20, min:10, label:"Trạm dừng nghỉ – ăn nhẹ, đổi tài"}, {km:260, dur:15, min:10, label:"Trạm dừng nghỉ – vươn vai, đổi tài"} ],
+    marks: [
+      {km:0,   k:"go",  t:"Rời Bến Thành qua hầm sông Sài Gòn, đường Mai Chí Thọ"},
+      {km:8,   k:"on",  t:"Lên cao tốc TP.HCM – Long Thành – Dầu Giây tại Bình Trưng (TP Thủ Đức)"},
+      {km:51,  k:"sw",  t:"Nút giao Dầu Giây: giữ phải, sang cao tốc Phan Thiết – Dầu Giây"},
+      {km:150, k:"st",  t:"Đi thẳng sang cao tốc Vĩnh Hảo – Phan Thiết"},
+      {km:250, k:"st",  t:"Đi thẳng sang cao tốc Cam Lâm – Vĩnh Hảo"},
+      {km:330, k:"st",  t:"Đi thẳng sang cao tốc Nha Trang – Cam Lâm"},
+      {km:370, k:"off", t:"Xuống cao tốc ở Suối Dầu (lối ra QL1 / KCN Suối Dầu), theo ĐT3 (ĐT657K)"},
+      {km:389, k:"end", t:"Vào trung tâm Nha Trang (đường Phong Châu, Lê Thánh Tôn)"},
+    ],
+    deadline: null },
+  { id: "L2", geom: "L2", title: "Nha Trang → Đà Nẵng", from: "Nha Trang", to: "danang",
+    depart: T("2027-01-30","07:45"), arrive: T("2027-01-30","17:30"), km: 512, cap: 99,
+    events: [ {km:130, dur:15, min:10, label:"Trạm dừng nghỉ – đổi tài"}, {km:260, dur:40, min:25, label:"Ăn trưa tại trạm dừng nghỉ (khu vực Phù Mỹ) – không ra khỏi cao tốc"}, {km:390, dur:15, min:10, label:"Trạm dừng nghỉ – đổi tài"} ],
+    marks: [
+      {km:0,   k:"go",  t:"Rời Nha Trang theo QL1C, QL1A (qua đèo Rù Rỳ)"},
+      {km:41,  k:"on",  t:"Lên cao tốc Vân Phong – Nha Trang tại Tân Định"},
+      {km:85,  k:"st",  t:"Qua hầm đèo Cổ Mã, hầm Đèo Cả"},
+      {km:120, k:"st",  t:"Cao tốc Chí Thạnh – Vân Phong"},
+      {km:145, k:"st",  t:"Cao tốc Quy Nhơn – Chí Thạnh"},
+      {km:215, k:"st",  t:"Qua khu vực Quy Nhơn – đi thẳng, không xuống cao tốc"},
+      {km:330, k:"st",  t:"Cao tốc Quảng Ngãi – Hoài Nhơn, rồi Đà Nẵng – Quảng Ngãi"},
+      {km:503, k:"off", t:"Xuống cao tốc ở nút giao QL14B (Túy Loan), theo đường Trường Sơn / QL14B vào thành phố"},
+      {km:512, k:"end", t:"Tới trung tâm Đà Nẵng (khu cầu Rồng)"},
+    ],
+    deadline: { at: T("2027-01-30","19:30"), label: "nhận phòng trước 19:30 để kịp ăn tối và xem cầu Rồng phun lửa 21:00" } },
+  { id: "L5", geom: "L5", title: "Đà Nẵng → Huế", from: "Đà Nẵng", to: "hue",
+    depart: T("2027-01-31","11:45"), arrive: T("2027-01-31","14:10"), km: 95, cap: 40,
+    events: [],
+    marks: [
+      {km:0,  k:"go",  t:"Rời chợ Cồn theo đường Nguyễn Tất Thành (ven biển)"},
+      {km:12, k:"on",  t:"Vào QL1A, qua hầm Hải Vân"},
+      {km:30, k:"st",  t:"Theo QL1A rồi cao tốc hướng Phú Bài (đi theo Google Maps)"},
+      {km:78, k:"off", t:"Xuống ở Phú Bài, theo đường Nguyễn Tất Thành vào Huế"},
+      {km:95, k:"end", t:"Tới trung tâm Huế"},
+    ],
+    deadline: null },
+  { id: "L6", geom: "L6", title: "Huế → Hải Phòng", from: "Huế", to: "haiphong",
+    depart: T("2027-02-01","05:45"), arrive: T("2027-02-01","19:00"), km: 680, cap: 99,
+    events: [ {km:130, dur:20, min:15, label:"Trạm dừng nghỉ – ăn sáng, đổi tài"}, {km:260, dur:20, min:10, label:"Trạm dừng nghỉ – đổi tài"}, {km:390, dur:45, min:30, label:"Ăn trưa (trạm dừng nghỉ hoặc quán sát lối ra, khu vực Nghệ An)"}, {km:520, dur:15, min:10, label:"Trạm dừng nghỉ – đổi tài"}, {km:650, dur:10, min:5, label:"Nghỉ ngắn – tài nam lái ca cuối"} ],
+    marks: [
+      {km:0,   k:"go",  t:"Rời Huế. Google Maps sẽ chọn lên cao tốc ngay gần Huế hoặc ở Hiếu Giang (Đông Hà)"},
+      {km:75,  k:"on",  t:"Đang trên cao tốc Bắc – Nam phía Đông (CT01) – chặng dài nhất"},
+      {km:553, k:"off", t:"Gần Phủ Lý: ra khỏi CT01 theo đường nối sang cao tốc Hà Nội – Hải Phòng"},
+      {km:599, k:"on",  t:"Vào cao tốc Hà Nội – Hải Phòng (CT04) tại Yên Mỹ"},
+      {km:670, k:"off", t:"Xuống cao tốc ở lối ra ĐT353 / Phạm Văn Đồng (Dương Kinh)"},
+      {km:680, k:"end", t:"Vào trung tâm Hải Phòng"},
+    ],
+    deadline: null },
+];
+
+const DAYS = [
+  { date: "2027-01-29", label: "Tối thứ Sáu 29/1", sleep: "nhatrang", items: [
+    { s:T("2027-01-29","19:00"), e:T("2027-01-30","02:05"), type:"drive", leg:"L1", t:"Lái Sài Gòn → Nha Trang (389 km)", n:"2 tài nam chia 2 ca; bé ăn tối, tắm trước khi đi" },
+    { s:T("2027-01-30","02:05"), e:T("2027-01-30","07:00"), type:"sleep", city:"nhatrang", t:"Nhận 2 phòng ở Nha Trang, ngủ" },
+  ]},
+  { date: "2027-01-30", label: "Thứ Bảy 30/1 (23 tháng Chạp)", sleep: "danang", items: [
+    { s:T("2027-01-30","07:00"), e:T("2027-01-30","07:40"), type:"food", t:"Ăn sáng Nha Trang", n:"Bún chả cá, bánh căn", q:"bún chả cá Nha Trang" },
+    { s:T("2027-01-30","07:45"), e:T("2027-01-30","17:30"), type:"drive", leg:"L2", t:"Lái Nha Trang → Đà Nẵng (512 km)", n:"Tài thứ 3 lái ca đầu; ăn trưa ngay trạm dừng nghỉ" },
+    { s:T("2027-01-30","17:30"), e:T("2027-01-30","18:30"), type:"sleep", city:"danang", t:"Nhận 2 phòng ở trung tâm Đà Nẵng", n:"Chọn chỗ đi bộ được tới cầu Rồng" },
+    { s:T("2027-01-30","18:30"), e:T("2027-01-30","20:30"), type:"food", t:"Ăn tối hải sản, dạo bờ sông Hàn, cầu Tình Yêu", q:"Cầu Tình Yêu, Đà Nẵng", pos:[16.0636,108.2298] },
+    { s:T("2027-01-30","21:00"), e:T("2027-01-30","21:30"), type:"see", t:"Cầu Rồng phun lửa", n:"Có mặt từ 20:30; đi bộ, không lái xe ra cầu; kiểm tra lại lịch gần ngày", q:"Cầu Rồng, Đà Nẵng", pos:[16.0612,108.2272] },
+  ]},
+  { date: "2027-01-31", label: "Chủ Nhật 31/1 (24 tháng Chạp)", sleep: "hue", items: [
+    { s:T("2027-01-31","07:15"), e:T("2027-01-31","08:00"), type:"food", t:"Ăn sáng đặc sản Đà Nẵng", n:"Mì Quảng, bún chả cá", q:"mì Quảng Đà Nẵng" },
+    { s:T("2027-01-31","08:00"), e:T("2027-01-31","08:15"), type:"sleep", t:"Trả phòng, chất đồ lên xe" },
+    { s:T("2027-01-31","08:15"), e:T("2027-01-31","09:45"), type:"see", t:"Biển Mỹ Khê – bé chơi cát", n:"Bãi tắm công viên Biển Đông; chơi cát trên bờ, chỉ xuống nước trong khu có phao", q:"Công viên Biển Đông, Đà Nẵng", pos:[16.0708,108.2453] },
+    { s:T("2027-01-31","10:00"), e:T("2027-01-31","11:40"), type:"food", t:"Chợ Cồn – ăn vặt thay bữa trưa", n:"Bánh tráng cuốn thịt heo, nem lụi, bánh bèo, chè xu xoa; mang tiền mặt", q:"Chợ Cồn, Đà Nẵng", pos:[16.0681,108.2139] },
+    { s:T("2027-01-31","11:45"), e:T("2027-01-31","14:10"), type:"drive", leg:"L5", t:"Lái Đà Nẵng → Huế (~95 km)" },
+    { s:T("2027-01-31","14:10"), e:T("2027-01-31","15:00"), type:"sleep", city:"hue", t:"Nhận 2 phòng ở Huế, nghỉ" },
+    { s:T("2027-01-31","15:00"), e:T("2027-01-31","17:00"), type:"see", t:"Đại Nội Huế", n:"Ngọ Môn, điện Thái Hòa, Tử Cấm Thành; kiểm tra giờ đóng cửa", q:"Ngọ Môn, Huế", pos:[16.4672,107.5791] },
+    { s:T("2027-01-31","17:15"), e:T("2027-01-31","17:45"), type:"see", t:"Chùa Thiên Mụ – ngắm hoàng hôn", q:"Chùa Thiên Mụ, Huế", pos:[16.4535,107.5446] },
+    { s:T("2027-01-31","18:30"), e:T("2027-01-31","19:30"), type:"food", t:"Ăn tối đặc sản Huế", n:"Bún bò, cơm hến, bánh bèo – nậm – lọc", q:"bún bò Huế" },
+    { s:T("2027-01-31","19:30"), e:T("2027-01-31","21:00"), type:"see", t:"Dạo Huế về đêm", n:"Cầu Trường Tiền lên đèn, phố đi bộ ven sông Hương, chè Huế", q:"Cầu Trường Tiền, Huế", pos:[16.4693,107.5883] },
+    { s:T("2027-01-31","21:30"), e:T("2027-02-01","05:30"), type:"sleep", t:"Về ngủ sớm", n:"Sáng mai xuất phát 05:45" },
+  ]},
+  { date: "2027-02-01", label: "Thứ Hai 1/2 (25 tháng Chạp)", sleep: null, items: [
+    { s:T("2027-02-01","05:45"), e:T("2027-02-01","19:00"), type:"drive", leg:"L6", t:"Lái Huế → Hải Phòng (~680 km)", n:"Cả 3 người xoay ca khoảng 2 tiếng" },
+    { s:T("2027-02-01","19:00"), e:T("2027-02-01","21:00"), type:"end", city:"haiphong", t:"Về tới Hải Phòng" },
+  ]},
+];
+
+const HOTELS = {
+  nhatrang: { title: "Nha Trang (đêm 29/1, nhận phòng ~2h sáng)", tip: "Gọi trước báo nhận phòng muộn và hỏi chỗ đậu ô tô.", list: [
+    { n:"Khách sạn Cozy Nha Trang", tier:1, d:"2 sao, có bãi đậu xe, lễ tân 24/7, gần chợ đêm" },
+    { n:"Alana Nha Trang Beach Hotel", tier:2, d:"Gần biển, đánh giá 8,8/10; từ khoảng 900.000đ/đêm (ngày thường)" },
+    { n:"Novotel Nha Trang", tier:3, d:"Đường Trần Phú, lễ tân 24/7" },
+  ]},
+  danang: { title: "Đà Nẵng (đêm 30/1, cần đi bộ được tới cầu Rồng)", tip: "Ưu tiên chỗ có đậu xe ô tô; tối thứ Bảy khu cầu Rồng rất đông.", list: [
+    { n:"Kay Han Riverfront Hotel Da Nang", tier:1, d:"Cách cầu Rồng ~0,7 km, có chỗ đậu xe riêng; từ khoảng 516.000đ/đêm" },
+    { n:"Khách sạn Vanda Đà Nẵng", tier:2, d:"Cách cầu Rồng ~0,55 km, phòng hướng cầu Rồng/sông Hàn; từ khoảng 1,27 triệu/đêm" },
+    { n:"Novotel Danang Premier Han River", tier:3, d:"36 Bạch Đằng, ven sông Hàn" },
+  ]},
+  hue: { title: "Huế (đêm 31/1, gần sông Hương, phố đi bộ)", tip: "Gần cầu Trường Tiền thì tối đi bộ chơi được, không cần lấy xe.", list: [
+    { n:"Khách sạn Như Phú Huế", tier:1, d:"3,5 sao, có bãi đậu xe có người trông, phòng gia đình" },
+    { n:"Century Riverside Hue", tier:2, d:"49 Lê Lợi, sát sông Hương, nhìn thấy cầu Trường Tiền, gần phố đi bộ" },
+    { n:"Khách sạn Saigon Morin Huế", tier:3, d:"Ngay đầu cầu Trường Tiền, có hồ bơi" },
+  ]},
+};
+const TIER = {1:["Tiết kiệm","t1"],2:["Tầm trung","t2"],3:["Cao cấp","t3"]};
+
+/* ===================== HÌNH HỌC ===================== */
+const R = 6371;
+const rad = x => x * Math.PI / 180;
+function hav(a, b) { const dLat = rad(b[0]-a[0]), dLon = rad(b[1]-a[1]); const s = Math.sin(dLat/2)**2 + Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLon/2)**2; return 2*R*Math.asin(Math.sqrt(s)); }
+const PREP = {};
+for (const L of LEGS) {
+  const p = GEOM[L.geom]; const cum = [0];
+  for (let i = 1; i < p.length; i++) cum.push(cum[i-1] + hav(p[i-1], p[i]));
+  PREP[L.id] = { p, cum, scale: L.km / cum[cum.length-1] };
+}
+function project(L, pos) {
+  const { p, cum, scale } = PREP[L.id];
+  const kx = Math.cos(rad(pos[0])) * 111.32, ky = 110.57;
+  let best = { off: 1e9, along: 0 };
+  for (let i = 0; i < p.length - 1; i++) {
+    const ax = p[i][1]*kx, ay = p[i][0]*ky, bx = p[i+1][1]*kx, by = p[i+1][0]*ky, px = pos[1]*kx, py = pos[0]*ky;
+    const dx = bx-ax, dy = by-ay, L2 = dx*dx + dy*dy;
+    let t = L2 ? ((px-ax)*dx + (py-ay)*dy) / L2 : 0; t = Math.max(0, Math.min(1, t));
+    const cx = ax + t*dx, cy = ay + t*dy, off = Math.hypot(px-cx, py-cy);
+    if (off < best.off) best = { off, along: (cum[i] + t*(cum[i+1]-cum[i])) * scale };
+  }
+  return best;
+}
+function pointAt(L, km) {
+  const { p, cum, scale } = PREP[L.id]; const g = km / scale;
+  for (let i = 0; i < p.length - 1; i++) if (cum[i+1] >= g) { const t = (g - cum[i]) / ((cum[i+1]-cum[i]) || 1); return [p[i][0] + t*(p[i+1][0]-p[i][0]), p[i][1] + t*(p[i+1][1]-p[i][1])]; }
+  return p[p.length-1];
+}
+
+/* ===================== TIỆN ÍCH ===================== */
+const $ = id => document.getElementById(id);
+const store = { get(k, d) { try { const v = localStorage.getItem("xv27_" + k); return v === null ? d : v; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("xv27_" + k, v); } catch (e) {} } };
+const fmtHM = d => d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Ho_Chi_Minh" });
+const fmtDay = d => d.toLocaleDateString("vi-VN", { weekday: "short", day: "numeric", month: "numeric", timeZone: "Asia/Ho_Chi_Minh" });
+const fmtDur = m => { m = Math.round(Math.abs(m)); const h = Math.floor(m/60), mm = m % 60; return h ? `${h} giờ ${mm ? mm + " phút" : ""}`.trim() : `${mm} phút`; };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const navUrl = dest => "https://www.google.com/maps/dir/?api=1&travelmode=driving&dir_action=navigate&destination=" + encodeURIComponent(dest);
+const searchUrl = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+const speed = () => +store.get("speed", "60");
+const cityDest = c => { const C = CITY[c]; const v = (store.get(C.key, "") || "").trim(); return v || C.def; };
+const legById = id => LEGS.find(L => L.id === id);
+const ICON = { go:"▶", on:"⤴", off:"⤵", st:"↑", sw:"↗", end:"⚑", food:"🍜", see:"📍", sleep:"🛏", drive:"🚗", end2:"🏁" };
+
+/* ===================== TÍNH TOÁN ===================== */
+function legSpeed(L) { return Math.min(speed(), L.cap); }
+function plannedTimeAt(L, km) {
+  // thời điểm theo kế hoạch khi xe ở km này (dùng tốc độ lập lịch + các điểm nghỉ trước đó)
+  const v = legSpeed(L); let mins = km / v * 60;
+  for (const e of L.events) if (e.km <= km) mins += e.dur;
+  return new Date(L.depart.getTime() + mins * 60000);
+}
+function analyzeDrive(L, along, now) {
+  const v = legSpeed(L);
+  const remain = Math.max(0, L.km - along);
+  const rest = L.events.filter(e => e.km > along + 0.5);
+  const restMins = rest.reduce((s, e) => s + e.dur, 0);
+  const canSave = rest.reduce((s, e) => s + (e.dur - e.min), 0);
+  const eta = new Date(now.getTime() + (remain / v * 60 + restMins) * 60000);
+  const delta = (eta - L.arrive) / 60000; // + là trễ
+  const nextEv = rest[0] ? { ...rest[0], dist: rest[0].km - along, at: new Date(now.getTime() + ((rest[0].km - along) / v * 60) * 60000) } : null;
+  const marks = L.marks.filter(m => m.km >= along - 1).slice(0, 5).map(m => ({ ...m, dist: Math.max(0, m.km - along) }));
+  return { remain, eta, delta, nextEv, marks, canSave, rest };
+}
+function windowOf(L) { return [L.depart.getTime() - 4*3600e3, L.arrive.getTime() + 4*3600e3]; }
+function locate(pos, now) {
+  const t = now.getTime();
+  const c = LEGS.map(L => ({ L, ...project(L, pos) })).filter(x => x.off < 25);
+  if (!c.length) return null;
+  const inWin = c.filter(x => { const [a, b] = windowOf(x.L); return t >= a && t <= b; });
+  const pool = inWin.length ? inWin : c.map(x => { const [a, b] = windowOf(x.L); return { ...x, gap: t < a ? a - t : t - b }; }).sort((a, b) => a.gap - b.gap).slice(0, 1);
+  return pool.sort((a, b) => a.off - b.off)[0];
+}
+function allItems() { return DAYS.flatMap(D => D.items.map(it => ({ ...it, day: D }))); }
+function dayOf(now) {
+  const t = now.getTime();
+  for (const D of DAYS) { const s = D.items[0].s.getTime() - 3*3600e3, e = D.items[D.items.length-1].e.getTime(); if (t >= s && t <= e) return D; }
+  return DAYS.find(D => D.items[0].s.getTime() > t) || DAYS[DAYS.length - 1];
+}
+
+/* ===================== TRẠNG THÁI ===================== */
+let lastPos = null, lastNow = null, demo = false, watchId = null, map = null, layers = {};
+
+function getNowAndPos() {
+  if (demo) {
+    const L = legById($("demoLeg").value); const km = +$("demoKm").value; const delay = +$("demoDelay").value;
+    return { pos: pointAt(L, km), now: new Date(plannedTimeAt(L, km).getTime() + delay * 60000), acc: 0, demo: true };
+  }
+  return { pos: lastPos ? [lastPos.lat, lastPos.lng] : null, now: new Date(), acc: lastPos ? lastPos.acc : null };
+}
+
+function render() {
+  const { pos, now, acc } = getNowAndPos();
+  lastNow = now;
+  $("demoNote").hidden = !demo;
+  if (demo) $("demoNote").textContent = `Chế độ thử: giả lập lúc ${fmtHM(now)} ${fmtDay(now)}. Tắt ở cuối trang để dùng GPS thật.`;
+  const tripStart = DAYS[0].items[0].s;
+  const body = $("statusBody");
+  if (pos) $("gpsLine").textContent = `${demo ? "Vị trí giả lập" : "GPS"} · cập nhật ${fmtHM(now)}${acc ? ` · sai số ~${Math.round(acc)} m` : ""}`;
+
+  if (!demo && now < new Date(tripStart.getTime() - 12*3600e3)) {
+    const days = Math.ceil((tripStart - now) / 86400e3);
+    body.innerHTML = `<div class="big">Còn ${days} ngày nữa là lên đường</div><div class="muted">Xuất phát 19:00 tối thứ Sáu 29/1/2027 từ Bến Thành.</div>
+      <div class="status info"><b>Muốn xem trang chạy thế nào?</b>Mở “Chế độ thử” ở cuối trang, chọn chặng và kéo thanh trượt.</div>`;
+    $("nextCard").hidden = true; $("marksCard").hidden = true;
+    renderHotelCard("nhatrang", "Điểm ngủ đầu tiên");
+    drawMap(null, pos); return;
+  }
+  if (!pos) { body.innerHTML = `<div class="big">Chưa có vị trí</div><div class="muted">Bấm “Kiểm tra lại” và cho phép trang dùng vị trí.</div>`; return; }
+
+  const loc = locate(pos, now);
+  if (loc && loc.along > 1 && loc.along < loc.L.km - 1.5) return renderDriving(loc.L, loc.along, now, pos);
+  renderCity(now, pos, loc);
+}
+
+function statusBox(delta, extra) {
+  const d = Math.round(delta);
+  if (d > 15) return `<div class="status bad"><b>Trễ ${fmtDur(d)} so với kế hoạch</b>${extra || ""}</div>`;
+  if (d > 5) return `<div class="status warn"><b>Trễ ${fmtDur(d)} – vẫn trong mức chấp nhận</b>${extra || ""}</div>`;
+  if (d < -15) return `<div class="status ok"><b>Sớm ${fmtDur(d)} so với kế hoạch</b>${extra || ""}</div>`;
+  return `<div class="status ok"><b>Đúng kế hoạch</b>${extra || ""}</div>`;
+}
+
+function renderDriving(L, along, now, pos) {
+  const a = analyzeDrive(L, along, now);
+  const pct = Math.min(100, along / L.km * 100);
+  let tips = "";
+  if (a.delta > 15) {
+    const left = a.delta - a.canSave;
+    if (a.canSave >= a.delta) tips = `Rút ngắn các lần nghỉ/ăn còn lại (gỡ được tối đa ${fmtDur(a.canSave)}) là kịp giờ.`;
+    else if (left <= 20) tips = `Rút ngắn các lần nghỉ/ăn còn lại thì chỉ còn trễ khoảng ${fmtDur(left)} – không đáng lo.`;
+    else tips = `Dù rút ngắn hết các lần nghỉ vẫn trễ khoảng ${fmtDur(left)}. ${L.to === "haiphong" ? "Báo người nhà sẽ về muộn" : "Gọi báo khách sạn sẽ tới muộn" + (L.deadline ? "" : " và bớt hoạt động buổi tối")}. Không chạy quá tốc độ biển báo để gỡ giờ.`;
+  } else if (a.delta < -15) tips = "Đang sớm: có thể nghỉ thong thả hơn ở trạm dừng nghỉ tới.";
+  let dl = "";
+  if (L.deadline) { const ok = a.eta <= L.deadline.at; dl = `<div class="muted" style="margin-top:4px">${ok ? "✔" : "✖"} Mốc quan trọng: ${esc(L.deadline.label)} – ${ok ? "đang kịp" : "có thể không kịp, ăn tối nhanh gần cầu"}.</div>`; }
+  $("statusBody").innerHTML = `
+    <div class="row between"><div class="big">${esc(L.title)}</div><span class="muted">${Math.round(along)}/${L.km} km</span></div>
+    <div class="bar"><div style="width:${pct.toFixed(1)}%"></div></div>
+    <div class="muted">Còn khoảng ${Math.round(a.remain)} km · dự kiến tới ${esc(CITY[L.to].name)} lúc <b>${fmtHM(a.eta)}</b> (kế hoạch ${fmtHM(L.arrive)})</div>
+    ${statusBox(a.delta, tips ? `<div style="margin-top:4px">${esc(tips)}</div>` : "")}${dl}
+    <a class="btn primary block" href="${navUrl(cityDest(L.to))}" target="_blank" rel="noopener">➤ Dẫn đường tới ${esc(CITY[L.to].name)} bằng Google Maps</a>`;
+  const nc = $("nextCard");
+  if (a.nextEv) {
+    nc.hidden = false;
+    nc.innerHTML = `<div class="label">Điểm dừng kế tiếp</div><div class="big">${esc(a.nextEv.label)}</div>
+      <div class="muted">Còn khoảng ${Math.round(a.nextEv.dist)} km · tới lúc ~${fmtHM(a.nextEv.at)} · nghỉ ${a.nextEv.dur} phút (có thể rút còn ${a.nextEv.min})</div>
+      <div class="muted small" style="margin-top:4px">Tấp vào trạm dừng nghỉ gần nhất quanh mốc này; không dừng trên làn khẩn cấp.</div>`;
+  } else nc.hidden = true;
+  const mc = $("marksCard"); mc.hidden = false;
+  mc.innerHTML = `<h2>Sắp tới trên đường</h2><div class="list">${a.marks.map(m => `<div class="li"><div class="ic">${ICON[m.k] || "•"}</div><div class="tx">${esc(m.t)}</div><div class="rt">${m.dist < 1 ? "ngay đây" : "còn " + Math.round(m.dist) + " km"}</div></div>`).join("") || `<div class="li"><div class="tx muted">Sắp tới nơi.</div></div>`}</div>`;
+  renderHotelCard(L.to, "Điểm ngủ tối nay");
+  drawMap(L, pos);
+}
+
+function renderCity(now, pos, loc) {
+  const D = dayOf(now); const t = now.getTime();
+  const items = D.items;
+  let cur = items.find(it => t >= it.s.getTime() && t < it.e.getTime());
+  const next = items.find(it => it.s.getTime() > t);
+  const here = loc ? (loc.along >= loc.L.km - 1.5 ? CITY[loc.L.to].name : loc.L.from) : null;
+  let head = `<div class="big">${esc(D.label)}</div>`;
+  if (here) head += `<div class="muted">Đang ở khu vực ${esc(here)}</div>`;
+  let st = "";
+  const target = next && next.type === "drive" ? next : (cur && cur.type === "drive" ? cur : null);
+  if (target) {
+    const L = legById(target.leg); const mins = (L.depart - now) / 60000;
+    st = mins >= 0 ? `<div class="status info"><b>Còn ${fmtDur(mins)} nữa xuất phát chặng ${esc(L.title)}</b>Kế hoạch đi lúc ${fmtHM(L.depart)}, tới lúc ${fmtHM(L.arrive)}.</div>`
+      : statusBox(-mins, `<div style="margin-top:4px">Chặng ${esc(L.title)} lẽ ra xuất phát lúc ${fmtHM(L.depart)}. Đi ngay thì dự kiến tới lúc ${fmtHM(new Date(now.getTime() + (L.arrive - L.depart)))}.</div>`);
+  }
+  const nav = (it) => it && it.q ? `<a class="btn primary block" style="margin-top:8px" href="${navUrl(it.q)}" target="_blank" rel="noopener">➤ Dẫn đường tới: ${esc(it.t)}</a>` : (it && it.type === "drive" ? `<a class="btn primary block" style="margin-top:8px" href="${navUrl(cityDest(legById(it.leg).to))}" target="_blank" rel="noopener">➤ Dẫn đường tới ${esc(CITY[legById(it.leg).to].name)}</a>` : (it && it.city ? `<a class="btn primary block" style="margin-top:8px" href="${navUrl(cityDest(it.city))}" target="_blank" rel="noopener">➤ Dẫn đường tới khách sạn ${esc(CITY[it.city].name)}</a>` : ""));
+  $("statusBody").innerHTML = head + st + (cur ? `<div class="label" style="margin-top:8px">Đang diễn ra</div><div class="big">${esc(cur.t)}</div><div class="muted">${fmtHM(cur.s)}–${fmtHM(cur.e)}${cur.n ? " · " + esc(cur.n) : ""}</div>` : "") + nav(cur && cur.type !== "sleep" ? cur : next);
+  const nc = $("nextCard"); nc.hidden = false;
+  nc.innerHTML = `<h2>Lịch còn lại hôm nay</h2><div class="list">${items.map(it => {
+    const done = it.e.getTime() <= t, isNow = it === cur;
+    return `<div class="li ${done ? "done" : ""} ${isNow ? "now" : ""}"><div class="ic">${ICON[it.type] || "•"}</div><div class="tx">${esc(it.t)}${it.n ? `<div class="muted small">${esc(it.n)}</div>` : ""}</div><div class="rt">${fmtHM(it.s)}${it.q && !done ? `<br><a href="${navUrl(it.q)}" target="_blank" rel="noopener">đi tới</a>` : ""}</div></div>`; }).join("")}</div>`;
+  $("marksCard").hidden = true;
+  const sleepCity = D.sleep || (D.items.find(i => i.city) || {}).city;
+  if (sleepCity && HOTELS[sleepCity]) renderHotelCard(sleepCity, "Điểm ngủ tối nay"); else $("hotelCard").hidden = true;
+  drawMap(target ? legById(target.leg) : null, pos);
+}
+
+function hotelHTML(city) {
+  const H = HOTELS[city];
+  return `<div class="muted small">${esc(H.tip)}</div>` + H.list.map(h => `<div class="hotel"><div class="row between"><span class="nm">${esc(h.n)}</span><span class="tag ${TIER[h.tier][1]}">${TIER[h.tier][0]}</span></div><div class="muted">${esc(h.d)}</div>
+    <div class="row" style="margin-top:6px;gap:6px"><a class="btn small" href="${searchUrl(h.n)}" target="_blank" rel="noopener">Xem trên Google Maps</a><button class="btn small" data-pick="${city}" data-name="${esc(h.n)}">Chọn làm điểm ngủ</button></div></div>`).join("");
+}
+function renderHotelCard(city, title) {
+  const c = $("hotelCard"); if (!HOTELS[city]) { c.hidden = true; return; }
+  c.hidden = false;
+  const chosen = (store.get(CITY[city].key, "") || "").trim();
+  c.innerHTML = `<details ${chosen ? "" : "open"}><summary>${esc(title)}: ${esc(CITY[city].name)}${chosen ? ` · đã chọn ${esc(chosen)}` : " · gợi ý khách sạn"}</summary>${hotelHTML(city)}</details>`;
+}
+
+/* ===================== BẢN ĐỒ ===================== */
+function drawMap(activeLeg, pos) {
+  if (!window.L || !$("map")) return;
+  if (!map) {
+    map = window.L.map("map", { zoomControl: true, attributionControl: true });
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }).addTo(map);
+    for (const Lg of LEGS) layers[Lg.id] = window.L.polyline(GEOM[Lg.geom], { color: "#8c959f", weight: 4, opacity: .7 }).addTo(map);
+  }
+  for (const Lg of LEGS) layers[Lg.id].setStyle({ color: activeLeg && Lg.id === activeLeg.id ? "#1f6feb" : "#8c959f", weight: activeLeg && Lg.id === activeLeg.id ? 6 : 4 });
+  if (layers.me) map.removeLayer(layers.me);
+  if (pos) layers.me = window.L.circleMarker(pos, { radius: 8, color: "#fff", weight: 3, fillColor: "#cf222e", fillOpacity: 1 }).addTo(map);
+  if (activeLeg && pos) map.fitBounds(window.L.latLngBounds([pos, CITY[activeLeg.to].pos]).pad(0.3));
+  else if (pos) map.setView(pos, 13);
+  else map.fitBounds(window.L.latLngBounds(Object.values(GEOM).flat()).pad(0.05));
+}
+
+/* ===================== CẢ CHUYẾN & KHÁCH SẠN ===================== */
+function renderTrip() {
+  $("tripDays").innerHTML = DAYS.map(D => `<div class="card"><h2>${esc(D.label)}</h2><div class="list">${D.items.map(it => `<div class="li"><div class="ic">${ICON[it.type] || "•"}</div><div class="tx">${esc(it.t)}${it.n ? `<div class="muted small">${esc(it.n)}</div>` : ""}</div><div class="rt">${fmtHM(it.s)}${it.type === "drive" ? "–" + fmtHM(it.e) : ""}</div></div>`).join("")}</div>${D.sleep ? `<div class="muted small" style="margin-top:6px">Ngủ: ${esc(CITY[D.sleep].name)} – xem tab Khách sạn</div>` : ""}</div>`).join("") +
+    `<div class="card"><h2>Các chặng lái</h2><div class="list">${LEGS.map(L => `<div class="li"><div class="ic">🚗</div><div class="tx">${esc(L.title)}<div class="muted small">${L.km} km · ${fmtDay(L.depart)} ${fmtHM(L.depart)} → ${fmtHM(L.arrive)}</div></div><div class="rt"><a href="${navUrl(cityDest(L.to))}" target="_blank" rel="noopener">dẫn đường</a></div></div>`).join("")}</div></div>`;
+}
+function renderHotelsAll() {
+  $("hotelAll").innerHTML = ["nhatrang","danang","hue"].map(c => `<div class="card"><h2>${esc(HOTELS[c].title)}</h2>${hotelHTML(c)}</div>`).join("");
+}
+
+/* ===================== GPS ===================== */
+function refresh() {
+  if (demo) { render(); return; }
+  if (!("geolocation" in navigator)) { $("gpsLine").textContent = "Máy này không hỗ trợ lấy vị trí."; render(); return; }
+  $("gpsLine").textContent = "Đang lấy vị trí…";
+  navigator.geolocation.getCurrentPosition(p => { lastPos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; render(); },
+    err => { $("gpsLine").textContent = err.code === 1 ? "Bạn chưa cho phép dùng vị trí. Vào cài đặt trình duyệt để cho phép, rồi bấm Kiểm tra lại." : "Chưa lấy được vị trí (" + err.message + "). Thử lại ở chỗ thoáng."; render(); },
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 });
+}
+function setAuto(on) {
+  store.set("auto", on ? "1" : "0");
+  if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+  if (on && "geolocation" in navigator) {
+    let lastR = 0;
+    watchId = navigator.geolocation.watchPosition(p => { lastPos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (Date.now() - lastR > 20000) { lastR = Date.now(); if (!demo) render(); } }, () => {}, { enableHighAccuracy: true, maximumAge: 15000 });
+  }
+}
+
+/* ===================== KHỞI ĐỘNG ===================== */
+function init() {
+  document.querySelectorAll("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach(x => x.setAttribute("aria-selected", x === b ? "true" : "false"));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === b.dataset.v));
+    if (b.dataset.v === "v-today" && map) setTimeout(() => map.invalidateSize(), 50);
+    window.scrollTo(0, 0);
+  }));
+  $("btnRefresh").addEventListener("click", refresh);
+  $("demoLeg").innerHTML = LEGS.map(L => `<option value="${L.id}">${esc(L.title)} (${L.km} km)</option>`).join("");
+  const syncDemo = () => { const L = legById($("demoLeg").value); $("demoKm").max = L.km; if (+$("demoKm").value > L.km) $("demoKm").value = Math.round(L.km/2); $("demoKmOut").textContent = $("demoKm").value; $("demoDelayOut").textContent = $("demoDelay").value; if (demo) render(); };
+  ["demoLeg","demoKm","demoDelay"].forEach(id => $(id).addEventListener("input", syncDemo));
+  $("demoOn").addEventListener("click", () => { demo = true; syncDemo(); render(); window.scrollTo(0, 0); });
+  $("demoOff").addEventListener("click", () => { demo = false; refresh(); });
+  $("speedSel").value = store.get("speed", "60");
+  $("speedSel").addEventListener("change", e => { store.set("speed", e.target.value); render(); });
+  for (const c of Object.values(CITY)) { const el = $(c.key); el.value = store.get(c.key, ""); el.addEventListener("change", e => { store.set(c.key, e.target.value.trim()); renderTrip(); render(); }); }
+  document.addEventListener("click", e => { const b = e.target.closest("[data-pick]"); if (!b) return; const C = CITY[b.dataset.pick]; store.set(C.key, b.dataset.name + ", " + C.name); $(C.key).value = b.dataset.name + ", " + C.name; b.textContent = "Đã chọn ✔"; render(); });
+  const ip = $("insPhone"); ip.value = store.get("ins", ""); const updIns = () => { const v = ip.value.replace(/[^\d+]/g, ""); $("insCall").href = v ? "tel:" + v : "#"; $("insCall").textContent = v ? "Gọi cứu hộ bảo hiểm: " + ip.value : "Gọi cứu hộ bảo hiểm (chưa ghi số)"; }; ip.addEventListener("input", () => { store.set("ins", ip.value); updIns(); }); updIns();
+  const near = [["Đại lý Toyota gần nhất","đại lý Toyota"],["Vá lốp ô tô gần nhất","vá lốp ô tô"],["Cứu hộ ô tô gần nhất","cứu hộ ô tô"],["Gara ô tô gần nhất","gara ô tô"],["Trạm xăng gần nhất","trạm xăng"],["Bệnh viện gần nhất","bệnh viện"]];
+  $("nearBtns").innerHTML = near.map(([t, q]) => `<a class="btn" href="${searchUrl(q)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("");
+  $("autoTrack").checked = store.get("auto", "0") === "1"; $("autoTrack").addEventListener("change", e => setAuto(e.target.checked)); setAuto($("autoTrack").checked);
+  syncDemo(); renderTrip(); renderHotelsAll();
+  render(); refresh();
+  setInterval(() => { if (!demo) render(); }, 60000);
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" defer onload="try{render()}catch(e){}" onerror="var m=document.querySelector('#mapCard .muted');if(m)m.textContent='Không tải được bản đồ (cần mạng). Các phần khác vẫn dùng được.'"></script>
+</body>
+</html>
